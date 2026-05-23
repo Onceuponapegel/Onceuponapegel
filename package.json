@@ -1,0 +1,38 @@
+{
+  "name": "once-upon-a-pegel",
+  "version": "3.1.0",
+  "description": "An open-source wedding planning portal. Built for Austin & Elle, freed for everyone.",
+  "private": false,
+  "license": "MIT",
+  "homepage": "https://onceuponapegel.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/austinandelle/once-upon-a-pegel"
+  },
+  "scripts": {
+    "dev": "npx http-server public -p 8080 -c-1 -o",
+    "build": "node scripts/build.js",
+    "format": "prettier --write 'src/**/*.{js,css,html}' '*.{md,json}'",
+    "preview": "npm run build && npx http-server dist -p 8081 -o"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "prettier": "^3.2.5"
+  },
+  "keywords": [
+    "wedding",
+    "planning",
+    "portal",
+    "rsvp",
+    "budget",
+    "open-source",
+    "static-site",
+    "ai",
+    "claude",
+    "vanilla-js"
+  ],
+  "author": "Austin & Elle Pegel, Daniel Rueda",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

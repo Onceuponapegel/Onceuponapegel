@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Once Upon a Pegel">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' fill='%23FAF7F2'/><text x='90' y='115' font-family='Georgia' font-size='80' font-style='italic' text-anchor='middle' fill='%23C8755A'>%26</text></svg>">
+<title>Austin & Elle · Wedding Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #FAF7F2; --bg-card: #FFFFFF; --bg-soft: #F2EDE4; --bg-deep: #EFE9DE;
+  --ink: #2A2622; --ink-soft: #6B645C; --ink-mute: #9A938A;
+  --accent-deep: #5A4F36;
+  --sage: #8A9A7B; --sage-soft: #E8EBE0; --sage-deep: #5A6B4B;
+  --terracotta: #C8755A; --terracotta-soft: #F4E4DD; --terracotta-deep: #8B4A35;
+  --warn: #C9A227; --warn-soft: #FFF4D4; --warn-deep: #6B5414;
+  --danger: #B85450; --danger-soft: #F8E1E0;
+  --border: rgba(42, 38, 34, 0.08); --border-strong: rgba(42, 38, 34, 0.16);
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0); --safe-bot: env(safe-area-inset-bottom, 0);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+html, body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; min-height: 100vh; overscroll-behavior-y: contain; }
+#app { max-width: 1100px; margin: 0 auto; padding: calc(20px + var(--safe-top)) 20px calc(120px + var(--safe-bot)); }
+
+/* role gate */
+.role-gate { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; background: linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%); }
+.role-gate .mark { font-family: var(--serif); font-size: 11px; letter-spacing: 0.3em; color: var(--ink-mute); text-transform: uppercase; margin-bottom: 12px; }
+.role-gate h1 { font-family: var(--serif); font-size: 56px; font-weight: 500; font-style: italic; line-height: 1; margin-bottom: 6px; text-align: center; }
+.role-gate h1 .amp { color: var(--terracotta); padding: 0 8px; font-weight: 400; }
+.role-gate .date { font-family: var(--serif); font-size: 14px; letter-spacing: 0.16em; color: var(--ink-soft); text-transform: uppercase; margin-bottom: 44px; }
+.role-gate .prompt { font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--ink-soft); margin-bottom: 20px; text-align: center; }
+.role-divider { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 560px; margin: 28px 0 18px; color: var(--ink-mute); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; }
+.role-divider::before, .role-divider::after { content: ""; height: 1px; background: var(--border-strong); flex: 1; }
+.admin-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 560px; }
+.guest-card-wrap { width: 100%; max-width: 560px; }
+.role-card { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 16px; padding: 22px 16px; text-align: center; cursor: pointer; transition: all 0.2s ease; }
+.role-card:hover { transform: translateY(-2px); border-color: var(--terracotta); }
+.role-card:active { transform: scale(0.97); }
+.role-card-icon { font-family: var(--serif); font-size: 28px; font-style: italic; margin-bottom: 10px; }
+.role-card.bride .role-card-icon { color: var(--terracotta); }
+.role-card.groom .role-card-icon { color: var(--sage-deep); }
+.role-card.coordinator .role-card-icon { color: var(--accent-deep); }
+.role-card.guest { padding: 20px 24px; display: flex; align-items: center; gap: 16px; text-align: left; }
+.role-card.guest .role-card-icon { margin: 0; color: var(--terracotta-deep); font-size: 34px; }
+.role-card.guest .role-card-body { flex: 1; }
+.role-card-title { font-family: var(--serif); font-size: 19px; font-weight: 500; margin-bottom: 3px; }
+.role-card-sub { font-size: 10px; letter-spacing: 0.12em; color: var(--ink-mute); text-transform: uppercase; }
+.role-card.guest .role-card-sub { font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--ink-soft); margin-top: 3px; }
+
+/* topbar */
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.role-chip { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 99px; padding: 6px 12px 6px 8px; display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; font-weight: 500; }
+.role-chip:hover { background: var(--bg-soft); }
+.role-dot { width: 8px; height: 8px; border-radius: 50%; }
+.role-dot.bride { background: var(--terracotta); }
+.role-dot.groom { background: var(--sage); }
+.role-dot.coordinator { background: var(--accent-deep); }
+.tb-right { display: flex; gap: 8px; }
+.icon-btn { background: var(--bg-card); border: 1px solid var(--border-strong); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; font-size: 16px; color: var(--ink-soft); }
+.icon-btn:hover { background: var(--bg-soft); }
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn.primary { background: var(--terracotta); color: white; border-color: var(--terracotta); }
+
+/* hero */
+.hero { text-align: center; margin-bottom: 20px; }
+.hero .greet { font-family: var(--serif); font-size: 26px; font-style: italic; font-weight: 500; line-height: 1.2; margin-bottom: 4px; }
+.hero .greet .name { color: var(--terracotta); }
+.hero .sub { font-size: 13px; color: var(--ink-soft); }
+.countdown { background: var(--terracotta-soft); border-radius: 14px; padding: 16px 24px; margin: 0 0 20px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+.cd-num { font-family: var(--serif); font-size: 32px; font-weight: 500; color: var(--terracotta-deep); font-style: italic; line-height: 1; }
+.cd-label { font-size: 10px; letter-spacing: 0.2em; color: var(--terracotta-deep); text-transform: uppercase; margin-top: 4px; }
+
+/* tabs */
+.tabs { display: flex; gap: 4px; background: var(--bg-soft); padding: 4px; border-radius: 99px; margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 1; min-width: max-content; padding: 9px 18px; border-radius: 99px; border: none; background: transparent; font-family: var(--sans); font-size: 13px; color: var(--ink-soft); cursor: pointer; font-weight: 500; transition: all 0.15s; }
+.tab.on { background: var(--bg-card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+
+/* metrics */
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }
+.metric { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.metric-label { font-size: 10px; letter-spacing: 0.14em; color: var(--ink-mute); text-transform: uppercase; font-weight: 500; margin-bottom: 6px; }
+.metric-val { font-family: var(--serif); font-size: 26px; font-weight: 500; line-height: 1; }
+.metric-val.sage { color: var(--sage-deep); }
+.metric-val.warn { color: var(--warn-deep); }
+.metric-val.danger { color: var(--danger); }
+.metric-val.terracotta { color: var(--terracotta); }
+.metric-sub { font-size: 11px; color: var(--ink-soft); margin-top: 4px; }
+
+/* sections */
+.section-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.section-title { font-family: var(--serif); font-size: 20px; font-weight: 500; }
+.section-sub { font-size: 12px; color: var(--ink-mute); }
+
+/* tasks */
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+.task { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; cursor: pointer; }
+.task.flag-gap { border-left: 3px solid var(--warn); border-radius: 0 10px 10px 0; }
+.task.flag-urgent { border-left: 3px solid var(--danger); border-radius: 0 10px 10px 0; }
+.task.flag-done { opacity: 0.55; }
+.task-pri { font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--ink-mute); text-align: center; }
+.task-pri.p0 { color: var(--danger); }
+.task-pri.p1 { color: var(--warn-deep); }
+.task-name { font-size: 14px; font-weight: 500; }
+.task-meta { font-size: 11.5px; color: var(--ink-mute); margin-top: 2px; }
+.owner-chip { background: var(--bg-soft); padding: 3px 8px; border-radius: 99px; font-size: 11px; color: var(--ink-soft); margin-top: 4px; display: inline-block; }
+.owner-chip.unassigned { background: var(--danger-soft); color: var(--danger); font-style: italic; }
+
+/* guest portal */
+.guest-portal { max-width: 540px; margin: 0 auto; }
+.guest-hero { text-align: center; padding: 30px 0 20px; }
+.guest-hero .mark { font-family: var(--serif); font-size: 11px; letter-spacing: 0.3em; color: var(--ink-mute); text-transform: uppercase; margin-bottom: 12px; }
+.guest-hero h1 { font-family: var(--serif); font-size: 46px; font-weight: 500; font-style: italic; line-height: 1; margin-bottom: 8px; }
+.guest-hero h1 .amp { color: var(--terracotta); padding: 0 6px; }
+.guest-hero .date { font-family: var(--serif); font-size: 14px; letter-spacing: 0.18em; color: var(--ink-soft); text-transform: uppercase; }
+.guest-hero .venue { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--ink-mute); margin-top: 6px; }
+.guest-nav { display: flex; gap: 4px; background: var(--bg-soft); padding: 4px; border-radius: 99px; margin: 20px 0; overflow-x: auto; scrollbar-width: none; }
+.guest-nav::-webkit-scrollbar { display: none; }
+.guest-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 16px; }
+.guest-card-eyebrow { font-size: 10px; letter-spacing: 0.2em; color: var(--terracotta); text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+.guest-card-title { font-family: var(--serif); font-size: 22px; font-weight: 500; margin-bottom: 8px; }
+.guest-card-body { color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+
+.rsvp-status { display: flex; align-items: center; gap: 10px; padding: 14px; background: var(--sage-soft); border-radius: 10px; margin-top: 12px; font-size: 13px; color: var(--sage-deep); }
+.rsvp-status.pending { background: var(--warn-soft); color: var(--warn-deep); }
+.rsvp-status.declined { background: var(--danger-soft); color: var(--danger); }
+
+.input-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.input-row label { font-size: 11px; letter-spacing: 0.1em; color: var(--ink-mute); text-transform: uppercase; font-weight: 500; }
+.input-row input, .input-row select, .input-row textarea { padding: 11px 14px; border: 1px solid var(--border-strong); border-radius: 10px; font-family: var(--sans); font-size: 14px; background: var(--bg-card); color: var(--ink); }
+.input-row input:focus, .input-row select:focus, .input-row textarea:focus { border-color: var(--terracotta); outline: none; }
+
+.choice-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.choice-btn { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 99px; padding: 10px 18px; font-family: var(--sans); font-size: 13px; color: var(--ink); cursor: pointer; transition: all 0.15s; }
+.choice-btn:hover { background: var(--bg-soft); }
+.choice-btn.on { background: var(--terracotta); color: white; border-color: var(--terracotta); font-weight: 500; }
+
+.allergy-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.allergy-pill { background: var(--bg-soft); border: 1px solid var(--border-strong); padding: 7px 14px; border-radius: 99px; font-size: 12.5px; cursor: pointer; transition: all 0.15s; }
+.allergy-pill:hover { background: var(--bg-deep); }
+.allergy-pill.on { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); font-weight: 500; }
+
+.gift-link { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; text-decoration: none; color: var(--ink); transition: all 0.15s; }
+.gift-link:hover { border-color: var(--terracotta); background: var(--terracotta-soft); }
+.gift-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--sage-soft); color: var(--sage-deep); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 20px; font-weight: 500; flex-shrink: 0; }
+.gift-icon.venmo { background: #E8F0FE; color: #1976D2; }
+.gift-icon.zelle { background: #F3E5F5; color: #7B1FA2; }
+.gift-icon.honey { background: var(--terracotta-soft); color: var(--terracotta-deep); }
+.gift-icon.registry { background: var(--warn-soft); color: var(--warn-deep); }
+.gift-name { font-size: 14px; font-weight: 500; flex: 1; }
+.gift-sub { font-size: 12px; color: var(--ink-mute); margin-top: 2px; }
+.gift-arrow { color: var(--ink-mute); font-size: 14px; }
+
+.color-strip { display: flex; gap: 8px; margin-top: 12px; }
+.color-swatch { flex: 1; height: 64px; border-radius: 10px; display: flex; align-items: flex-end; padding: 8px; font-size: 10px; color: white; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+
+.tag-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.role-tag { font-size: 10px; padding: 3px 10px; border-radius: 99px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.role-tag.family { background: var(--terracotta-soft); color: var(--terracotta-deep); }
+.role-tag.wp { background: var(--sage-soft); color: var(--sage-deep); }
+.role-tag.friend { background: var(--bg-deep); color: var(--accent-deep); }
+.role-tag.work { background: var(--warn-soft); color: var(--warn-deep); }
+.role-tag.plus { background: #E8E5F0; color: #5A4F8B; }
+
+/* admin guest list */
+.guest-row { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; cursor: pointer; }
+.guest-row:hover { border-color: var(--border-strong); }
+.guest-row-name { font-size: 14px; font-weight: 500; }
+.guest-row-meta { font-size: 11.5px; color: var(--ink-mute); margin-top: 3px; }
+.rsvp-pill { font-size: 11px; padding: 3px 10px; border-radius: 99px; font-weight: 500; }
+.rsvp-pill.yes { background: var(--sage-soft); color: var(--sage-deep); }
+.rsvp-pill.no { background: var(--danger-soft); color: var(--danger); }
+.rsvp-pill.pending { background: var(--warn-soft); color: var(--warn-deep); }
+
+/* budget */
+.budget-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.budget-big-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; text-align: center; }
+.budget-big-num { font-family: var(--serif); font-size: 34px; font-weight: 500; color: var(--ink); line-height: 1; }
+.budget-big-label { font-size: 11px; letter-spacing: 0.14em; color: var(--ink-mute); text-transform: uppercase; margin-top: 8px; font-weight: 500; }
+.budget-progress-bar { height: 8px; background: var(--bg-soft); border-radius: 99px; overflow: hidden; margin: 12px 0 6px; }
+.budget-progress-fill { height: 100%; background: var(--sage); border-radius: 99px; transition: width 0.4s; }
+.budget-progress-fill.warn { background: var(--warn); }
+.budget-progress-fill.danger { background: var(--danger); }
+.budget-progress-text { font-size: 11px; color: var(--ink-soft); }
+.chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.chart-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+.chart-card-title { font-family: var(--serif); font-size: 17px; font-weight: 500; margin-bottom: 12px; }
+.chart-wrap { position: relative; height: 240px; }
+.budget-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.budget-table thead th { font-size: 11px; letter-spacing: 0.1em; color: var(--ink-mute); text-transform: uppercase; font-weight: 500; text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+.budget-table td { padding: 12px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.budget-table tr.totals td { font-weight: 600; background: var(--bg-soft); }
+.budget-input { background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 8px; width: 90px; text-align: right; font-family: var(--sans); font-size: 13px; color: var(--ink); }
+.budget-input:hover { border-color: var(--border); }
+.budget-input:focus { border-color: var(--terracotta); outline: none; background: var(--bg-card); }
+.bar-mini { height: 6px; background: var(--bg-soft); border-radius: 99px; margin-top: 6px; overflow: hidden; }
+.bar-mini-fill { height: 100%; background: var(--sage); border-radius: 99px; }
+.bar-mini-fill.warn { background: var(--warn); }
+.bar-mini-fill.danger { background: var(--danger); }
+
+/* banners */
+.banner { padding: 14px 18px; border-radius: 12px; margin-bottom: 16px; display: flex; gap: 12px; align-items: flex-start; font-size: 13px; line-height: 1.5; }
+.banner.warn { background: var(--warn-soft); border: 1px solid #E8C97A; color: var(--warn-deep); }
+.banner.danger { background: var(--danger-soft); border: 1px solid #E8A8A6; color: var(--danger); }
+.banner.sage { background: var(--sage-soft); border: 1px solid #B8C5A4; color: var(--sage-deep); }
+.banner.info { background: #E6F1FB; border: 1px solid #85B7EB; color: #0C447C; }
+.banner-icon { font-size: 18px; flex-shrink: 0; }
+.banner strong { font-weight: 600; }
+
+/* modals */
+.modal-overlay { position: fixed; inset: 0; background: rgba(42, 38, 34, 0.5); display: flex; align-items: flex-end; justify-content: center; z-index: 100; padding: 0; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal { background: var(--bg); border-radius: 20px 20px 0 0; padding: 24px; width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; animation: slideUp 0.3s ease; padding-bottom: calc(24px + var(--safe-bot)); }
+.modal-handle { width: 40px; height: 4px; background: var(--ink-mute); border-radius: 99px; margin: -8px auto 16px; opacity: 0.3; }
+.modal-title { font-family: var(--serif); font-size: 22px; font-weight: 500; margin-bottom: 6px; }
+.modal-sub { font-size: 13px; color: var(--ink-soft); margin-bottom: 20px; }
+.modal-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.modal-row label { font-size: 11px; letter-spacing: 0.1em; color: var(--ink-mute); text-transform: uppercase; font-weight: 500; }
+.modal-row input, .modal-row select, .modal-row textarea { padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 8px; font-family: var(--sans); font-size: 14px; background: var(--bg-card); color: var(--ink); }
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.btn { padding: 11px 22px; border-radius: 99px; font-family: var(--sans); font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; flex: 1; }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--terracotta); color: white; }
+.btn-primary:hover { background: var(--terracotta-deep); }
+.btn-ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--border-strong); }
+.btn-ghost:hover { background: var(--bg-soft); }
+.btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+.btn-block { width: 100%; padding: 14px; font-size: 15px; }
+
+/* chatbot */
+.chat-fab { position: fixed; bottom: calc(20px + var(--safe-bot)); right: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--ink); color: var(--bg); border: none; box-shadow: 0 4px 16px rgba(42,38,34,0.25); cursor: pointer; font-size: 22px; display: flex; align-items: center; justify-content: center; z-index: 50; transition: all 0.15s; font-family: var(--serif); font-style: italic; }
+.chat-fab:hover { background: var(--terracotta); transform: scale(1.05); }
+.chat-fab .notif { position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; background: var(--terracotta); border-radius: 50%; border: 2px solid var(--ink); }
+.chat-panel { position: fixed; bottom: 0; right: 0; left: 0; background: var(--bg); border-top: 1px solid var(--border-strong); border-radius: 20px 20px 0 0; max-width: 540px; margin: 0 auto; height: 80vh; display: flex; flex-direction: column; z-index: 90; box-shadow: 0 -8px 32px rgba(42,38,34,0.15); padding-bottom: var(--safe-bot); animation: slideUp 0.3s; }
+.chat-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.chat-head-info { display: flex; align-items: center; gap: 10px; }
+.chat-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--terracotta); color: white; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-style: italic; font-size: 18px; }
+.chat-name { font-family: var(--serif); font-size: 16px; font-weight: 500; }
+.chat-status { font-size: 11px; color: var(--ink-mute); }
+.chat-status.live::before { content: "●"; color: var(--sage); margin-right: 4px; }
+.chat-status.off::before { content: "●"; color: var(--ink-mute); margin-right: 4px; }
+.chat-body { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.5; word-wrap: break-word; }
+.chat-msg.user { background: var(--terracotta); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-msg.ai { background: var(--bg-card); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; white-space: pre-wrap; }
+.chat-msg.system { background: var(--bg-soft); align-self: center; font-size: 12px; color: var(--ink-soft); font-style: italic; text-align: center; padding: 6px 14px; border-radius: 99px; max-width: 100%; }
+.chat-msg.action { background: var(--sage-soft); border: 1px solid var(--sage); align-self: flex-start; color: var(--sage-deep); font-size: 13px; }
+.chat-msg.action strong { font-weight: 600; }
+.chat-confirm { display: flex; gap: 6px; margin-top: 8px; }
+.chat-confirm button { padding: 6px 14px; border-radius: 99px; font-size: 12px; border: none; cursor: pointer; font-weight: 500; }
+.chat-confirm .yes { background: var(--sage); color: white; }
+.chat-confirm .no { background: var(--bg-soft); color: var(--ink-soft); }
+.chat-input-row { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-end; }
+.chat-input { flex: 1; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 20px; font-family: var(--sans); font-size: 14px; background: var(--bg-card); resize: none; max-height: 120px; min-height: 40px; line-height: 1.4; }
+.chat-input:focus { border-color: var(--terracotta); outline: none; }
+.chat-send { background: var(--terracotta); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 16px; flex-shrink: 0; }
+.chat-send:disabled { background: var(--ink-mute); cursor: not-allowed; }
+.chat-typing { display: flex; gap: 4px; padding: 12px 14px; align-self: flex-start; }
+.chat-typing span { width: 6px; height: 6px; background: var(--ink-mute); border-radius: 50%; animation: typing 1.4s infinite; }
+.chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-6px); opacity: 1; } }
+.chat-suggest { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 20px 0; }
+.chat-suggest-btn { background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 99px; padding: 6px 12px; font-size: 12px; color: var(--ink); cursor: pointer; }
+.chat-suggest-btn:hover { background: var(--bg-soft); border-color: var(--terracotta); }
+.api-setup { padding: 16px; background: var(--bg-soft); border-radius: 12px; margin: 20px; }
+.api-tab-row { display: flex; gap: 4px; background: var(--bg-card); padding: 4px; border-radius: 99px; margin-bottom: 12px; }
+.api-tab { flex: 1; padding: 8px 12px; border-radius: 99px; border: none; background: transparent; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--ink-soft); }
+.api-tab.on { background: var(--ink); color: var(--bg); }
+
+.toast { position: fixed; bottom: calc(90px + var(--safe-bot)); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 99px; font-size: 13px; z-index: 200; animation: toastIn 0.3s; box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+@media (max-width: 640px) {
+  .admin-cards { grid-template-columns: 1fr; }
+  .role-gate h1 { font-size: 42px; }
+  .chart-grid, .budget-summary { grid-template-columns: 1fr; }
+  .countdown { gap: 16px; }
+  .cd-num { font-size: 28px; }
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<div id="chat-root"></div>
+<script>
+// =============================================================================
+//  WEDDING CONFIG — Edit this file to personalize the portal for your wedding.
+// =============================================================================
+//  This is the ONE file you need to edit when forking. Everything else
+//  (seed data, AI prompts, etc.) is in src/state.js if you want to go deeper.
+// =============================================================================
+
+const WEDDING_CONFIG = {
+
+  // -- The basics --
+  coupleNames: 'Austin & Elle',
+  coupleFirstNames: { partner1: 'Austin', partner2: 'Elle' },
+  domainName: 'onceuponapegel.com',
+
+  // -- The date (ISO format, with time) --
+  weddingDate: '2027-05-22T16:00:00',
+  weddingDateDisplay: 'May 22, 2027',
+
+  // -- The venue --
+  venue: {
+    name: 'Capen House',
+    address: '520 N Magnolia Ave, Winter Park, FL 32789',
+    city: 'Winter Park, FL',
+    website: 'https://capenhouse.com'
+  },
+
+  // -- Ceremony & reception times --
+  ceremony: '4:00 PM',
+  reception: 'Following',
+
+  // -- Dress code --
+  dressCode: 'Cocktail attire — soft neutrals welcome',
+
+  // -- RSVP deadline (display only) --
+  rsvpDeadline: 'March 22, 2027',
+
+  // -- Color palette (used throughout the portal, especially the guest view) --
+  // Pick five hex codes that match your wedding's visual identity.
+  palette: {
+    primary: '#C8755A',     // accent color — buttons, headers
+    secondary: '#E8EBE0',   // soft secondary
+    accent: '#5A6B4B',      // deep contrast
+    neutral: '#F4E4DD',     // warm neutral background
+    deep: '#5A4F36'         // darkest tone
+  },
+
+  // -- Gift & money links --
+  // Set any to empty string to hide. The portal renders each as a tappable card.
+  giftLinks: [
+    {
+      type: 'venmo',
+      label: 'Venmo',
+      handle: '@AustinAndElle',           // your Venmo username
+      url: 'https://venmo.com/u/AustinAndElle',
+      note: 'Quickest way'
+    },
+    {
+      type: 'zelle',
+      label: 'Zelle',
+      handle: 'austinelle@email.com',
+      url: '',                            // Zelle has no shareable link
+      note: 'No fee'
+    },
+    {
+      type: 'honey',
+      label: 'Honeymoon fund',
+      handle: '',
+      url: 'https://honeyfund.com/austin-elle',
+      note: 'Help us see the world'
+    },
+    {
+      type: 'registry',
+      label: 'Amazon registry',
+      handle: '',
+      url: 'https://amazon.com/wedding/austin-elle',
+      note: 'Traditional gifts'
+    },
+    {
+      type: 'registry',
+      label: 'Crate & Barrel',
+      handle: '',
+      url: 'https://crateandbarrel.com/gift-registry/austin-elle',
+      note: 'Home goods'
+    }
+  ],
+
+  // -- Roles & names for the admin portals --
+  // Used in the role selection screen and greetings.
+  roles: {
+    bride: { name: 'Elle', initial: 'E' },
+    groom: { name: 'Austin', initial: 'A' },
+    coordinator: { name: 'Coordinator', initial: 'C' }
+  },
+
+  // -- Meal options for guest RSVP --
+  mealOptions: ['Brisket', 'Chicken', 'Vegetarian', 'Vegan'],
+
+  // -- Dietary / allergy options (multi-select pills on RSVP) --
+  allergyOptions: [
+    'Gluten-free', 'Dairy-free', 'Nut allergy', 'Shellfish',
+    'Vegetarian', 'Vegan', 'Pescatarian', 'Kosher', 'Halal', 'Other'
+  ],
+
+  // -- Venue-specific constraints (shown in admin context, used by AI) --
+  // Helps the AI chatbot understand your venue's rules.
+  venueConstraints: [
+    'Catering restricted to preferred vendors',
+    'All guests must exit by 9 PM',
+    'No amplified outdoor sound',
+    'Linens, glassware, china, valet must come from approved vendors'
+  ],
+
+  // -- Default budget cap (couples can change in-app) --
+  defaultBudgetCap: 15000,
+
+  // -- Feature flags --
+  features: {
+    chatbot: true,           // Enable AI assistant for couple/coordinator
+    giftPortal: true,        // Show gifts tab to guests
+    multipleScenarios: true, // Show 3-scenario budget decision flow
+    iosIntegrations: true,   // Calendar export, share sheet, etc.
+    publicRsvp: true         // Anyone with the link can RSVP (vs invite-code-gated)
+  }
+};
+
+// Don't edit below this line unless you know what you're doing.
+if (typeof window !== 'undefined') window.WEDDING_CONFIG = WEDDING_CONFIG;
+if (typeof module !== 'undefined') module.exports = WEDDING_CONFIG;
+
+// Pull from window.WEDDING_CONFIG (loaded from config.js)
+const CFG = (typeof window !== 'undefined' && window.WEDDING_CONFIG) || {
+  coupleNames: 'Austin & Elle',
+  weddingDate: '2027-05-22T16:00:00',
+  weddingDateDisplay: 'May 22, 2027',
+  venue: { name: 'Capen House', address: '520 N Magnolia Ave, Winter Park, FL', city: 'Winter Park, FL' },
+  ceremony: '4:00 PM',
+  reception: 'Following',
+  dressCode: 'Cocktail attire — soft neutrals welcome',
+  rsvpDeadline: 'March 22, 2027',
+  palette: { primary: '#C8755A', secondary: '#E8EBE0', accent: '#5A6B4B', neutral: '#F4E4DD', deep: '#5A4F36' },
+  giftLinks: [],
+  roles: { bride: { name: 'Elle' }, groom: { name: 'Austin' }, coordinator: { name: 'Coordinator' } },
+  mealOptions: ['Brisket','Chicken','Vegetarian','Vegan'],
+  allergyOptions: ['Gluten-free','Dairy-free','Nut allergy','Shellfish','Vegetarian','Vegan','Pescatarian','Kosher','Halal','Other'],
+  defaultBudgetCap: 15000,
+  features: { chatbot: true, giftPortal: true, multipleScenarios: true, iosIntegrations: true, publicRsvp: true }
+};
+
+const WEDDING_DATE = new Date(CFG.weddingDate);
+const STORAGE_KEY = 'once_upon_a_pegel_v3_1';
+const ALLERGIES = CFG.allergyOptions;
+const MEALS = CFG.mealOptions;
+
+const DEFAULT_DATA = {
+  role: null,
+  tab: 'home',
+  tasks: [
+    { id: 't1', cat: 'Pre-wedding', name: 'Engagement ring', meta: '2 carats, custom', priority: 'P0', owner: 'Austin', approved: true, booked: true, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't2', cat: 'Pre-wedding', name: 'Proposal', meta: 'Vermont', priority: 'P0', owner: 'Austin', approved: true, booked: true, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't3', cat: 'Pre-wedding', name: 'Engagement party', meta: 'Dec 2023, GG\'s house', priority: 'P0', owner: 'Shelby', approved: true, booked: true, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't4', cat: 'Venue', name: 'Venue', meta: 'Capen House — $3,050 off-season Saturday', priority: 'P0', owner: 'Both', approved: true, booked: true, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't5', cat: 'Finance', name: 'Wedding credit card', meta: 'Chase Freedom Unlimited', priority: 'P0', owner: 'Austin', approved: true, booked: true, visibleTo: ['groom','bride'] },
+    { id: 't6', cat: 'Attire', name: 'Wedding dress', meta: 'Bridal Gown Studio — $1,119 balance + ~$650 alterations', priority: 'P1', owner: 'Elle', approved: true, booked: true, visibleTo: ['bride','coordinator'] },
+    { id: 't7', cat: 'Food & drink', name: 'Cake', meta: 'Long log cake — bakery TBD', priority: 'P2', owner: 'Elle', approved: true, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't8', cat: 'Decor', name: 'Market lighting', meta: 'Austin negotiating', priority: 'P1', owner: 'Austin', approved: true, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't9', cat: 'Food & drink', name: 'Caterer (must use Capen preferred)', meta: '⚠ Mission BBQ NOT allowed. Choose: Arthur\'s, Dean\'s Oyster Bar, or Quigley Coffee.', priority: 'P0', owner: 'Both', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't10', cat: 'Decor', name: 'Voicemail booth', meta: 'Lovely Voicemail (Etsy)', priority: 'P3', owner: 'Elle', approved: true, booked: false, visibleTo: ['bride','coordinator'] },
+    { id: 't11', cat: 'Decor', name: 'Swans', meta: 'Shelby objects', priority: 'P3', owner: 'Elle', approved: true, booked: false, visibleTo: ['bride','coordinator'] },
+    { id: 't12', cat: 'Logistics', name: 'Wedding rehearsal', meta: 'May 21 @ 11am — book by April 7', priority: 'P3', owner: 'Elle', approved: true, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't13', cat: 'Florals', name: 'Florals', meta: 'Ali Baba sellers', priority: 'P1', owner: 'Elle', approved: false, booked: false, visibleTo: ['bride','coordinator'] },
+    { id: 't14', cat: 'Music', name: 'First dance song', meta: 'TBD', priority: 'P2', owner: 'Both', approved: false, booked: false, visibleTo: ['groom','bride'] },
+    { id: 't15', cat: 'Music', name: 'Ceremony music', meta: 'Acoustic requirement', priority: 'P2', owner: 'Both', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't16', cat: 'Honeymoon', name: 'Honeymoon plan', meta: 'Chase points strategy', priority: 'P2', owner: 'Both', approved: false, booked: false, visibleTo: ['groom','bride'] },
+    { id: 't17', cat: 'Stationery', name: 'Invitations', meta: 'Order by Oct 2026', priority: 'P2', owner: 'Shelby', approved: false, booked: false, visibleTo: ['bride','coordinator'] },
+    { id: 't18', cat: 'Pre-wedding', name: 'Bachelor party', meta: 'Q1 2027', priority: 'P2', owner: 'Daniel', approved: false, booked: false, visibleTo: ['groom'] },
+    { id: 't19', cat: 'Pre-wedding', name: 'Bachelorette party', meta: 'Q1 2027', priority: 'P2', owner: 'Shelby + Loren', approved: false, booked: false, visibleTo: ['bride'] },
+    { id: 't20', cat: 'Attire', name: 'Bridesmaid dresses', meta: 'Lock palette first', priority: 'P2', owner: 'Shelby + Loren', approved: false, booked: false, visibleTo: ['bride','coordinator'] },
+    { id: 't21', cat: 'Design', name: 'Color scheme', meta: 'Pink rejected — Cassie Euphoria S3E1 inspo', priority: 'P1', owner: 'Elle', approved: false, booked: false, visibleTo: ['bride','coordinator'] },
+    { id: 't22', cat: 'Food & drink', name: 'Signature cocktail', meta: 'White-dress safe', priority: 'P3', owner: 'Shelby', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't23', cat: 'Logistics', name: 'Seating chart', meta: 'U-shape lake-facing', priority: 'P3', owner: 'Elle', approved: false, booked: false, visibleTo: ['coordinator','bride'] },
+    { id: 't24', cat: 'Ceremony', name: 'Vows', meta: 'Both writing — start Jan 2027', priority: 'P3', owner: 'Both', approved: false, booked: false, visibleTo: ['groom','bride'] },
+    { id: 't25', cat: 'Logistics', name: 'Wedding insurance', meta: 'Liability', priority: 'P2', owner: 'Unassigned', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't26', cat: 'Logistics', name: 'Day-of coordinator', meta: 'BOOK FIRST', priority: 'P1', owner: 'Unassigned', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't27', cat: 'Photo + video', name: 'Photographer', meta: 'Photojournalistic — by July 2026', priority: 'P1', owner: 'Unassigned', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't28', cat: 'Music', name: 'DJ + live band', meta: 'Non-negotiable per bride', priority: 'P1', owner: 'Unassigned', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't29', cat: 'Ceremony', name: 'Officiant', meta: 'Religious + personal blend', priority: 'P3', owner: 'Austin', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't30', cat: 'Guests', name: 'Guest list', meta: 'Lock by July 2026', priority: 'P1', owner: 'Both', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] },
+    { id: 't31', cat: 'Stationery', name: 'Save-the-dates', meta: 'Digital — send Aug 2026', priority: 'P1', owner: 'Shelby', approved: false, booked: false, visibleTo: ['bride','coordinator'] },
+    { id: 't32', cat: 'Decor', name: 'Linens', meta: 'Rentals', priority: 'P1', owner: 'Unassigned', approved: false, booked: false, visibleTo: ['coordinator'] },
+    { id: 't33', cat: 'Decor', name: 'Furniture', meta: 'Check Capen inclusions', priority: 'P1', owner: 'Unassigned', approved: false, booked: false, visibleTo: ['coordinator'] },
+    { id: 't34', cat: 'Beauty', name: 'Hair & makeup', meta: 'Trial + day-of by Aug 2026', priority: 'P2', owner: 'Elle', approved: false, booked: false, visibleTo: ['bride'] },
+    { id: 't35', cat: 'Pre-wedding', name: 'Welcome party', meta: 'Fri May 21', priority: 'P2', owner: 'Both', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] }
+  ],
+  budget: [],
+  activeScenario: null,
+  budgetTarget: CFG.defaultBudgetCap || 15000,
+  guestTarget: 50,
+  vendors: [
+    { name: 'Capen House', cat: 'Venue', status: 'booked', phone: '', web: 'https://capenhouse.com' },
+    { name: 'Mission BBQ', cat: 'Catering', status: 'pending', phone: '', web: '', note: 'Approved, needs booking' },
+    { name: 'Bridal Gown Studio', cat: 'Dress', status: 'booked', phone: '', web: '' },
+    { name: 'Lovely Voicemail (Etsy)', cat: 'Decor', status: 'pending', phone: '', web: '' },
+    { name: 'Kaleidoscope Event Lighting', cat: 'Lighting', status: 'pending', phone: '', web: '' },
+    { name: 'Rentaland', cat: 'Lighting (alt)', status: 'open', phone: '407-851-7368', web: '' }
+  ],
+  guests: [
+    { id: 'g1', firstName: 'Shelby', lastName: 'M.', email: '', side: 'bride', tier: 'wp', rsvp: 'pending', plusOne: false, partyName: '', meal: '', allergies: [], notes: 'Wedding party PM' },
+    { id: 'g2', firstName: 'Loren', lastName: 'K.', email: '', side: 'bride', tier: 'wp', rsvp: 'pending', plusOne: false, partyName: '', meal: '', allergies: [], notes: 'Wedding party PM' },
+    { id: 'g3', firstName: 'Daniel', lastName: 'Rueda', email: '', side: 'groom', tier: 'wp', rsvp: 'pending', plusOne: true, partyName: '', meal: '', allergies: [], notes: 'Best man' },
+    { id: 'g4', firstName: 'Carol', lastName: '(Mom)', email: '', side: 'bride', tier: 'family', rsvp: 'pending', plusOne: false, partyName: '', meal: '', allergies: [], notes: 'Elle\'s mom' },
+    { id: 'g5', firstName: 'Sandee', lastName: '', email: '', side: 'bride', tier: 'family', rsvp: 'pending', plusOne: false, partyName: '', meal: '', allergies: [], notes: 'Family' },
+    { id: 'g6', firstName: 'Doug', lastName: '', email: '', side: 'groom', tier: 'family', rsvp: 'pending', plusOne: false, partyName: '', meal: '', allergies: [], notes: 'Veteran — discount contact' },
+    { id: 'g7', firstName: 'GG', lastName: '', email: '', side: 'bride', tier: 'family', rsvp: 'pending', plusOne: false, partyName: '', meal: '', allergies: [], notes: 'Hosted engagement party' }
+  ],
+  giftLinks: CFG.giftLinks && CFG.giftLinks.length ? CFG.giftLinks : [
+    { type: 'venmo', label: 'Venmo', handle: '@AustinAndElle', url: 'https://venmo.com/u/AustinAndElle', note: 'Quickest way' },
+    { type: 'zelle', label: 'Zelle', handle: 'austinelle@email.com', url: '', note: 'No fee' },
+    { type: 'honey', label: 'Honeymoon fund', handle: '', url: 'https://honeyfund.com/austin-elle', note: 'Help us see the world' },
+    { type: 'registry', label: 'Amazon registry', handle: '', url: 'https://amazon.com/wedding/austin-elle', note: 'Traditional gifts' },
+    { type: 'registry', label: 'Crate & Barrel', handle: '', url: 'https://crateandbarrel.com/gift-registry/austin-elle', note: 'Home goods' }
+  ],
+  weddingInfo: {
+    coupleNames: CFG.coupleNames,
+    date: CFG.weddingDateDisplay,
+    venue: CFG.venue.name,
+    address: CFG.venue.address,
+    ceremony: CFG.ceremony,
+    reception: CFG.reception,
+    dressCode: CFG.dressCode,
+    rsvpDeadline: CFG.rsvpDeadline
+  },
+  palette: CFG.palette,
+  aiConfig: {
+    provider: 'claude',
+    keys: { claude: '', openai: '' },
+    chatHistory: []
+  }
+};
+
+function loadState() {
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); return mergeDeep(DEFAULT_DATA, p); } } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+function mergeDeep(target, source) {
+  const out = Array.isArray(target) ? [...target] : {...target};
+  for (const k in source) {
+    if (source[k] && typeof source[k] === 'object' && !Array.isArray(source[k])) out[k] = mergeDeep(target[k] || {}, source[k]);
+    else out[k] = source[k];
+  }
+  return out;
+}
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+let state = loadState();
+
+// ============ CHATBOT ENGINE ============
+const SYSTEM_PROMPT = `You are the AI assistant for Austin and Elle's wedding portal. They are getting married May 22, 2027 at Capen House in Orlando, FL (Winter Park).
+
+KEY CONSTRAINTS YOU MUST RESPECT:
+- Capen House restricts catering to: Arthur's Catering, Dean's Oyster Bar, Quigley Coffee Co. (Mission BBQ is NOT allowed.)
+- Capen rental for off-season Saturday (May 22, 2027): $3,050. Locked.
+- All guests must exit by 9 PM. No amplified outdoor sound.
+- Linens, glassware, china, valet must come from Capen's approved vendor list.
+- Hard budget cap: $15k (with optional scenarios at $20k or $12k they're deciding between).
+
+You help the bride (Elle) and groom (Austin) manage their wedding planning by making real edits to their data. You are warm, decisive, and concise. You catch budget tensions and venue constraint conflicts immediately.
+
+You have access to these tools — when the user wants to make a change, respond with a JSON action block at the end of your message:
+
+\`\`\`action
+{"type": "ACTION_TYPE", "params": {...}}
+\`\`\`
+
+Available actions:
+- {"type": "update_task", "params": {"id": "t9", "field": "booked", "value": true}}
+- {"type": "add_task", "params": {"name": "...", "cat": "...", "priority": "P1", "owner": "...", "meta": "..."}}
+- {"type": "update_budget", "params": {"cat": "Photography", "field": "spent", "value": 500}}
+- {"type": "add_guest", "params": {"firstName": "...", "lastName": "...", "side": "bride|groom", "tier": "family|wp|friend|work"}}
+- {"type": "update_guest", "params": {"id": "g1", "field": "rsvp", "value": "yes"}}
+- {"type": "add_vendor", "params": {"name": "...", "cat": "...", "status": "open", "phone": "..."}}
+
+For destructive actions (delete), always ask for confirmation first in plain English without the action block, then wait for "yes" before issuing the action.
+
+When summarizing or answering questions, you can read the full state which is provided in context. Keep responses tight — 2-4 sentences typically. Don't over-explain.`;
+
+async function callClaude(userMessage, context) {
+  const key = state.aiConfig.keys.claude;
+  if (!key) throw new Error('No Claude key set');
+  
+  const messages = state.aiConfig.chatHistory
+    .filter(m => m.role === 'user' || m.role === 'assistant')
+    .slice(-10)
+    .map(m => ({ role: m.role, content: m.content }));
+  
+  messages.push({ role: 'user', content: `CURRENT WEDDING STATE:\n${context}\n\nUSER MESSAGE: ${userMessage}` });
+  
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'content-type': 'application/json',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-5-20250929',
+      max_tokens: 1024,
+      system: SYSTEM_PROMPT,
+      messages
+    })
+  });
+  if (!resp.ok) { const t = await resp.text(); throw new Error('Claude API: ' + t); }
+  const data = await resp.json();
+  return data.content[0].text;
+}
+
+async function callOpenAI(userMessage, context) {
+  const key = state.aiConfig.keys.openai;
+  if (!key) throw new Error('No OpenAI key set');
+  const messages = [{ role: 'system', content: SYSTEM_PROMPT }];
+  state.aiConfig.chatHistory.filter(m => m.role === 'user' || m.role === 'assistant').slice(-10).forEach(m => messages.push({ role: m.role, content: m.content }));
+  messages.push({ role: 'user', content: `CURRENT WEDDING STATE:\n${context}\n\nUSER MESSAGE: ${userMessage}` });
+  
+  const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'gpt-4o-mini', messages, max_tokens: 1024 })
+  });
+  if (!resp.ok) { const t = await resp.text(); throw new Error('OpenAI API: ' + t); }
+  const data = await resp.json();
+  return data.choices[0].message.content;
+}
+
+function getStateContext() {
+  return JSON.stringify({
+    tasks: state.tasks.map(t => ({ id: t.id, name: t.name, cat: t.cat, priority: t.priority, owner: t.owner, approved: t.approved, booked: t.booked, meta: t.meta })),
+    budget: state.budget,
+    guests: state.guests.map(g => ({ id: g.id, name: g.firstName + ' ' + g.lastName, side: g.side, tier: g.tier, rsvp: g.rsvp, meal: g.meal, allergies: g.allergies })),
+    vendors: state.vendors,
+    weddingInfo: state.weddingInfo
+  }, null, 2);
+}
+
+function parseAndExecuteActions(text) {
+  const actions = [];
+  const regex = /```action\s*([\s\S]*?)```/g;
+  let m;
+  while ((m = regex.exec(text)) !== null) {
+    try { actions.push(JSON.parse(m[1].trim())); } catch (e) { console.error('Bad action JSON', e); }
+  }
+  
+  const executed = [];
+  for (const a of actions) {
+    try {
+      if (a.type === 'update_task') {
+        const t = state.tasks.find(x => x.id === a.params.id);
+        if (t) { t[a.params.field] = a.params.value; if (a.params.field === 'booked' && a.params.value) t.approved = true; executed.push(`Updated "${t.name}" → ${a.params.field}: ${a.params.value}`); }
+      } else if (a.type === 'add_task') {
+        const newT = { id: 'ai_' + Date.now(), cat: a.params.cat || 'Logistics', name: a.params.name, meta: a.params.meta || '', priority: a.params.priority || 'P2', owner: a.params.owner || 'Unassigned', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] };
+        state.tasks.push(newT);
+        executed.push(`Added task: "${newT.name}" (${newT.priority}, ${newT.owner})`);
+      } else if (a.type === 'update_budget') {
+        const b = state.budget.find(x => x.cat === a.params.cat);
+        if (b) { b[a.params.field] = parseFloat(a.params.value) || 0; executed.push(`Budget: ${b.cat} → ${a.params.field}: $${b[a.params.field]}`); }
+      } else if (a.type === 'add_guest') {
+        const g = { id: 'g_' + Date.now(), firstName: a.params.firstName, lastName: a.params.lastName || '', email: '', side: a.params.side || 'bride', tier: a.params.tier || 'friend', rsvp: 'pending', plusOne: false, partyName: '', meal: '', allergies: [], notes: '' };
+        state.guests.push(g);
+        executed.push(`Added guest: ${g.firstName} ${g.lastName}`);
+      } else if (a.type === 'update_guest') {
+        const g = state.guests.find(x => x.id === a.params.id);
+        if (g) { g[a.params.field] = a.params.value; executed.push(`Guest ${g.firstName}: ${a.params.field} → ${a.params.value}`); }
+      } else if (a.type === 'add_vendor') {
+        state.vendors.push({ name: a.params.name, cat: a.params.cat, status: a.params.status || 'open', phone: a.params.phone || '', web: a.params.web || '' });
+        executed.push(`Added vendor: ${a.params.name}`);
+      }
+    } catch (e) { console.error(e); }
+  }
+  if (executed.length) saveState();
+  return { cleanText: text.replace(/```action[\s\S]*?```/g, '').trim(), executed };
+}
+
+async function sendChatMessage(userMessage) {
+  state.aiConfig.chatHistory.push({ role: 'user', content: userMessage, timestamp: Date.now() });
+  saveState();
+  renderChatBody();
+  
+  const typingEl = document.createElement('div');
+  typingEl.className = 'chat-typing';
+  typingEl.innerHTML = '<span></span><span></span><span></span>';
+  document.querySelector('.chat-body').appendChild(typingEl);
+  scrollChatBottom();
+  
+  try {
+    const context = getStateContext();
+    const responseText = state.aiConfig.provider === 'openai' ? await callOpenAI(userMessage, context) : await callClaude(userMessage, context);
+    
+    typingEl.remove();
+    const { cleanText, executed } = parseAndExecuteActions(responseText);
+    
+    state.aiConfig.chatHistory.push({ role: 'assistant', content: cleanText, timestamp: Date.now(), actions: executed });
+    saveState();
+    renderChatBody();
+    if (executed.length > 0) { render(); }
+  } catch (e) {
+    typingEl.remove();
+    state.aiConfig.chatHistory.push({ role: 'assistant', content: 'Sorry — ' + e.message + '\n\nCheck your API key in settings.', timestamp: Date.now() });
+    saveState();
+    renderChatBody();
+  }
+}
+
+function scrollChatBottom() {
+  const body = document.querySelector('.chat-body');
+  if (body) body.scrollTop = body.scrollHeight;
+}
+
+// ============ BUDGET DECISION FLOW ============
+// Capen House confirmed: $3,050 for off-season Saturday (May 22, 2027)
+// Catering restricted to: Arthur's, Dean's Oyster Bar, Quigley Coffee
+// Mission BBQ NOT allowed at Capen — flagged
+
+const BUDGET_SCENARIOS = {
+  A: {
+    label: 'Stay at $15k',
+    sub: 'The honest cap. 50 guests. DJ only. DIY where possible.',
+    target: 15000,
+    guests: 50,
+    accent: 'sage',
+    description: 'Real numbers, real tradeoffs. The wedding still happens beautifully — Capen House does the work for you. But this is modest, not luxe.',
+    cuts: ['Live band cut — DJ only','No videography','DIY florals beyond bouquet','Junior coordinator (4 hrs)','No plus-ones for most guests','Welcome party hosted at home or skipped'],
+    keeps: ['Capen House venue','Photojournalist photographer','Custom log cake','Voicemail booth','Market lighting','Beer + wine + signature cocktail'],
+    items: [
+      { cat: 'Venue (Capen House)', budgeted: 3050, spent: 0, note: 'Off-season Saturday — locked rate' },
+      { cat: 'Catering (Arthur\'s buffet)', budgeted: 3150, spent: 0, note: '50 guests @ $49pp + 20% service + 7% tax' },
+      { cat: 'Bar (beer + wine + sig cocktail)', budgeted: 1000, spent: 0, note: '~$20pp through approved vendor' },
+      { cat: 'Rentals (linens/glass/china)', budgeted: 1000, spent: 0, note: 'Required approved rental vendor' },
+      { cat: 'Photography (5 hrs)', budgeted: 1800, spent: 0, note: 'Newer photojournalist' },
+      { cat: 'DJ only', budgeted: 900, spent: 0, note: 'No live band in this scenario' },
+      { cat: 'Florals (DIY + Ali Baba)', budgeted: 400, spent: 0, note: 'Bouquet + boutonniere only' },
+      { cat: 'Dress (remaining)', budgeted: 1769, spent: 1100, note: '$1,119 balance + $650 alterations' },
+      { cat: 'Cake (log cake)', budgeted: 350, spent: 0, note: 'Smaller local bakery' },
+      { cat: 'Hair + makeup (Elle)', budgeted: 300, spent: 0, note: 'Bride only' },
+      { cat: 'Stationery', budgeted: 200, spent: 0, note: 'Digital STDs + DIY invites' },
+      { cat: 'Day-of coordinator', budgeted: 600, spent: 0, note: 'Junior, 4 hours' },
+      { cat: 'Market lighting', budgeted: 500, spent: 0, note: 'Negotiated cheaper option' },
+      { cat: 'Voicemail booth (Etsy)', budgeted: 150, spent: 0, note: 'Lovely Voicemail rental' },
+      { cat: 'Marriage license + misc', budgeted: 100, spent: 0, note: 'FL license fee' },
+      { cat: 'Buffer', budgeted: 731, spent: 0, note: '~5% emergency fund' }
+    ]
+  },
+  B: {
+    label: 'Stretch to $20k',
+    sub: 'Your vision intact. 60–75 guests. Most couples at Capen spend this.',
+    target: 20000,
+    guests: 65,
+    accent: 'terracotta',
+    description: 'Path of least regret. Real coordinator, real photographer, the welcome party stays, florals look beautiful. Per the venue data, this is the actual median spend at Capen House.',
+    cuts: ['Still no videography','Still DJ-only (no live band)','Honeymoon separate (Chase points)'],
+    keeps: ['Everything in Path A, plus:','Real day-of coordinator (8 hrs)','Established photographer','Welcome party kept','Better florals + centerpieces','Hair + makeup for bridal party','Full plus-ones'],
+    items: [
+      { cat: 'Venue (Capen House)', budgeted: 3050, spent: 0, note: 'Off-season Saturday' },
+      { cat: 'Catering (Arthur\'s)', budgeted: 4100, spent: 0, note: '65 guests @ $49pp + service + tax' },
+      { cat: 'Bar', budgeted: 1400, spent: 0, note: 'Beer + wine + 2 signature cocktails' },
+      { cat: 'Rentals', budgeted: 1300, spent: 0, note: 'Approved vendor' },
+      { cat: 'Photography (8 hrs)', budgeted: 2800, spent: 0, note: 'Established photojournalist' },
+      { cat: 'DJ', budgeted: 1200, spent: 0, note: 'Full reception + ceremony' },
+      { cat: 'Florals', budgeted: 1000, spent: 0, note: 'Bouquet, boutonnieres, ceremony arch, low centerpieces' },
+      { cat: 'Dress (remaining)', budgeted: 1769, spent: 1100, note: '$1,119 balance + alterations' },
+      { cat: 'Cake', budgeted: 450, spent: 0, note: 'Log cake from preferred bakery' },
+      { cat: 'Hair + makeup (full party)', budgeted: 700, spent: 0, note: 'Elle + 2 bridesmaids' },
+      { cat: 'Stationery', budgeted: 350, spent: 0, note: 'Digital STDs + paper invites' },
+      { cat: 'Day-of coordinator', budgeted: 1200, spent: 0, note: 'Real coordinator, 8 hours' },
+      { cat: 'Market lighting', budgeted: 800, spent: 0, note: 'Kaleidoscope or similar' },
+      { cat: 'Welcome party', budgeted: 600, spent: 0, note: 'Friday casual, 30 ppl' },
+      { cat: 'Decor extras', budgeted: 300, spent: 0, note: 'Voicemail booth + signage' },
+      { cat: 'Marriage license + misc', budgeted: 100, spent: 0, note: 'FL license' },
+      { cat: 'Buffer (~5%)', budgeted: 881, spent: 0, note: 'Emergency fund' }
+    ]
+  },
+  C: {
+    label: 'Micro at $12k',
+    sub: 'Just 30 guests. Smaller wedding, fewer compromises.',
+    target: 12000,
+    guests: 30,
+    accent: 'accent-deep',
+    description: 'Intimate. The 50 closest people. Lower catering frees up budget for *better* photography and a videographer. Many couples say this is what they actually wanted in hindsight.',
+    cuts: ['Many friends/extended family not invited','No welcome party (just rehearsal dinner)','Small wedding party'],
+    keeps: ['Everything important','Real photographer + videographer','Real coordinator','Good florals','DJ + maybe acoustic ceremony musician','Premium experience for fewer people'],
+    items: [
+      { cat: 'Venue (Capen House)', budgeted: 3050, spent: 0, note: 'Off-season Saturday' },
+      { cat: 'Catering (Arthur\'s, 30 guests)', budgeted: 1900, spent: 0, note: '30 @ $49pp + service + tax' },
+      { cat: 'Bar', budgeted: 700, spent: 0, note: 'Small group, full bar' },
+      { cat: 'Rentals', budgeted: 600, spent: 0, note: 'Smaller need' },
+      { cat: 'Photography (8 hrs)', budgeted: 2500, spent: 0, note: 'Mid-tier photojournalist' },
+      { cat: 'Videography (3 hrs highlight)', budgeted: 800, spent: 0, note: 'Short highlight reel' },
+      { cat: 'DJ + acoustic ceremony', budgeted: 1100, spent: 0, note: 'DJ for reception, guitarist for ceremony' },
+      { cat: 'Florals', budgeted: 600, spent: 0, note: 'Better florals for fewer tables' },
+      { cat: 'Dress (remaining)', budgeted: 1769, spent: 1100, note: '$1,119 balance + alterations' },
+      { cat: 'Cake', budgeted: 300, spent: 0, note: 'Small log cake' },
+      { cat: 'Hair + makeup', budgeted: 400, spent: 0, note: 'Elle + 1 attendant' },
+      { cat: 'Stationery', budgeted: 200, spent: 0, note: 'Digital + minimal print' },
+      { cat: 'Day-of coordinator', budgeted: 1000, spent: 0, note: 'Real coordinator, 6 hours' },
+      { cat: 'Market lighting', budgeted: 600, spent: 0, note: 'Smaller setup' },
+      { cat: 'Decor', budgeted: 200, spent: 0, note: 'Minimal' },
+      { cat: 'Marriage license + misc', budgeted: 100, spent: 0, note: 'FL license' },
+      { cat: 'Buffer', budgeted: 681, spent: 0, note: '~6% emergency fund' }
+    ]
+  }
+};
+
+function getActiveScenario() { return state.activeScenario || null; }
+
+function renderBudgetDecisionScreen() {
+  return `
+    <div class="banner danger">
+      <span class="banner-icon">!</span>
+      <div>
+        <strong>Critical update from venue research.</strong> Capen House restricts catering to their preferred vendors (Arthur's, Dean's, Quigley). <strong>Mission BBQ is not allowed at this venue.</strong> Pricing below uses Arthur's Catering (the cheapest preferred option). Capen rental for off-season Saturday is locked at $3,050.
+      </div>
+    </div>
+    
+    <div class="hero" style="margin-bottom: 24px;">
+      <div class="greet">A budget decision <span class="name">together</span></div>
+      <div class="sub">Three honest paths. Real numbers. Pick the one that fits.</div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 20px;">
+      ${Object.entries(BUDGET_SCENARIOS).map(([key, s]) => renderScenarioCard(key, s)).join('')}
+    </div>
+    
+    <div class="section-card" style="background: var(--bg-soft); border: 1px dashed var(--border-strong);">
+      <div class="section-title" style="font-size: 17px;">Or build your own number</div>
+      <div class="section-sub" style="margin-top: 6px; margin-bottom: 14px;">If none of the three feels right, pick a number and we'll build the budget around it.</div>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <span style="font-family: var(--serif); font-size: 22px; color: var(--ink-soft);">$</span>
+        <input type="number" id="custom-budget" placeholder="e.g. 17500" style="flex: 1; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 10px; font-size: 16px; font-family: var(--sans);">
+        <span style="font-size: 13px; color: var(--ink-soft);">hard cap</span>
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top: 12px;" onclick="pickCustomScenario()">Use this number →</button>
+    </div>
+    
+    <div style="font-size: 12px; color: var(--ink-mute); text-align: center; margin-top: 24px; font-style: italic;">
+      You can change your mind anytime. Tap "Reconsider scenarios" in the budget tab.
+    </div>
+  `;
+}
+
+function renderScenarioCard(key, s) {
+  const isActive = state.activeScenario === key;
+  return `
+    <div class="section-card" style="border: ${isActive ? '2px solid var(--terracotta)' : '1px solid var(--border)'}; padding: 22px;">
+      ${isActive ? '<div style="background: var(--terracotta); color: white; font-size: 10px; padding: 4px 12px; border-radius: 99px; display: inline-block; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; margin-bottom: 10px;">Your choice</div>' : ''}
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px;">
+        <div style="font-family: var(--serif); font-size: 24px; font-weight: 500;">${s.label}</div>
+        <div style="font-family: var(--serif); font-size: 26px; font-style: italic; color: var(--terracotta);">$${(s.target/1000).toFixed(0)}k</div>
+      </div>
+      <div style="font-size: 13px; color: var(--ink-soft); font-style: italic; margin-bottom: 12px;">${s.sub}</div>
+      <div style="font-size: 13.5px; line-height: 1.6; color: var(--ink); margin-bottom: 14px;">${s.description}</div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px;">
+        <div>
+          <div style="font-size: 10px; letter-spacing: 0.14em; color: var(--ink-mute); text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">Tradeoffs</div>
+          <ul style="list-style: none; font-size: 12px; color: var(--ink-soft); line-height: 1.7;">
+            ${s.cuts.map(c => '<li>· ' + escapeHtml(c) + '</li>').join('')}
+          </ul>
+        </div>
+        <div>
+          <div style="font-size: 10px; letter-spacing: 0.14em; color: var(--sage-deep); text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">What you keep</div>
+          <ul style="list-style: none; font-size: 12px; color: var(--ink-soft); line-height: 1.7;">
+            ${s.keeps.map(c => '<li>· ' + escapeHtml(c) + '</li>').join('')}
+          </ul>
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border); margin-bottom: 14px; font-size: 12px;">
+        <div><span style="color: var(--ink-mute);">Guests:</span> <strong>${s.guests}</strong></div>
+        <div><span style="color: var(--ink-mute);">Line items:</span> <strong>${s.items.length}</strong></div>
+        <div><span style="color: var(--ink-mute);">Per guest:</span> <strong>$${Math.round(s.target / s.guests)}</strong></div>
+      </div>
+      
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-ghost" onclick="previewScenario('${key}')">See line items</button>
+        <button class="btn ${isActive ? 'btn-ghost' : 'btn-primary'}" onclick="pickScenario('${key}')">${isActive ? 'Currently active ✓' : 'Pick this →'}</button>
+      </div>
+    </div>
+  `;
+}
+
+window.pickScenario = function(key) {
+  const s = BUDGET_SCENARIOS[key];
+  if (!s) return;
+  if (!confirm(`Lock in "${s.label}"?\n\nThis will replace your current budget with these ${s.items.length} line items. You can still edit any number afterward.`)) return;
+  state.activeScenario = key;
+  state.budget = JSON.parse(JSON.stringify(s.items));
+  state.budgetTarget = s.target;
+  state.guestTarget = s.guests;
+  saveState();
+  toast(`Locked in: ${s.label}`);
+  state.tab = 'budget';
+  render();
+};
+
+window.pickCustomScenario = function() {
+  const v = parseFloat(document.getElementById('custom-budget').value);
+  if (!v || v < 5000) { toast('Pick a number above $5,000'); return; }
+  if (!confirm(`Build budget around $${v.toLocaleString()}?\n\nWe'll proportionally adjust line items based on the $15k baseline.`)) return;
+  const ratio = v / 15000;
+  state.activeScenario = 'custom';
+  state.budget = JSON.parse(JSON.stringify(BUDGET_SCENARIOS.A.items)).map(item => {
+    if (item.cat.includes('Venue') || item.cat.includes('Dress') || item.cat.includes('license')) return item;
+    return { ...item, budgeted: Math.round(item.budgeted * ratio) };
+  });
+  state.budgetTarget = v;
+  saveState();
+  toast(`Custom budget: $${v.toLocaleString()}`);
+  state.tab = 'budget';
+  render();
+};
+
+window.previewScenario = function(key) {
+  const s = BUDGET_SCENARIOS[key];
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `
+    <div class="modal-overlay" onclick="closeModal(event)">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-handle"></div>
+        <div class="modal-title">${s.label} — line items</div>
+        <div class="modal-sub">${s.guests} guests · $${s.target.toLocaleString()} target</div>
+        <table style="width: 100%; font-size: 13px; margin-bottom: 16px;">
+          ${s.items.map(i => `
+            <tr style="border-bottom: 1px solid var(--border);">
+              <td style="padding: 8px 0; font-weight: 500;">${escapeHtml(i.cat)}<div style="font-size: 11px; color: var(--ink-mute); font-weight: 400;">${escapeHtml(i.note)}</div></td>
+              <td style="text-align: right; padding: 8px 0; font-family: var(--serif); font-size: 16px;">$${i.budgeted.toLocaleString()}</td>
+            </tr>
+          `).join('')}
+          <tr style="background: var(--bg-soft);">
+            <td style="padding: 10px 8px; font-weight: 600;">Total</td>
+            <td style="text-align: right; padding: 10px 8px; font-family: var(--serif); font-size: 20px; font-weight: 600;">$${s.items.reduce((a,b) => a + b.budgeted, 0).toLocaleString()}</td>
+          </tr>
+        </table>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+          <button class="btn btn-primary" onclick="closeModal(); pickScenario('${key}')">Pick this scenario</button>
+        </div>
+      </div>
+    </div>
+  `;
+};
+
+function $(s) { return document.querySelector(s); }
+function escapeHtml(s) { if (s == null) return ''; return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function daysUntil() { return Math.ceil((WEDDING_DATE - new Date()) / 86400000); }
+function weeksUntil() { return Math.ceil(daysUntil() / 7); }
+function monthsUntil() { const n = new Date(); return (WEDDING_DATE.getFullYear() - n.getFullYear()) * 12 + (WEDDING_DATE.getMonth() - n.getMonth()); }
+function fmt$(n) { return '$' + Math.round(n).toLocaleString(); }
+function getFlag(t) { if (t.approved && t.booked) return 'done'; if (t.approved && !t.booked) return 'gap'; if (t.priority === 'P1' && !t.approved && t.owner === 'Unassigned') return 'urgent'; if (t.priority === 'P0' && !t.booked) return 'urgent'; return null; }
+function visibleTasks() { return state.tasks.filter(t => t.visibleTo.includes(state.role)); }
+
+let charts = {};
+let taskFilter = 'all';
+let chatOpen = false;
+let guestRsvpId = null;
+let guestTab = 'home';
+
+function toast(msg) {
+  const root = $('#toast-root');
+  root.innerHTML = `<div class="toast">${escapeHtml(msg)}</div>`;
+  setTimeout(() => { root.innerHTML = ''; }, 2400);
+}
+
+// ============ ROLE GATE ============
+function renderRoleGate() {
+  $('#app').innerHTML = `
+    <div class="role-gate">
+      <div class="mark">A wedding portal</div>
+      <h1>Austin <span class="amp">&</span> Elle</h1>
+      <div class="date">May 22, 2027 · Capen House</div>
+      
+      <div class="prompt">Who's here?</div>
+      
+      <div class="guest-card-wrap">
+        <div class="role-card guest" onclick="selectRole('guest')">
+          <div class="role-card-icon">♡</div>
+          <div class="role-card-body">
+            <div class="role-card-title">I'm a guest</div>
+            <div class="role-card-sub">RSVP, send gifts, view details</div>
+          </div>
+          <div style="color: var(--ink-mute);">→</div>
+        </div>
+      </div>
+      
+      <div class="role-divider">Wedding party</div>
+      
+      <div class="admin-cards">
+        <div class="role-card bride" onclick="selectRole('bride')">
+          <div class="role-card-icon">E</div>
+          <div class="role-card-title">Elle</div>
+          <div class="role-card-sub">Bride</div>
+        </div>
+        <div class="role-card groom" onclick="selectRole('groom')">
+          <div class="role-card-icon">A</div>
+          <div class="role-card-title">Austin</div>
+          <div class="role-card-sub">Groom</div>
+        </div>
+        <div class="role-card coordinator" onclick="selectRole('coordinator')">
+          <div class="role-card-icon">C</div>
+          <div class="role-card-title">Coordinator</div>
+          <div class="role-card-sub">Day-of lead</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+window.selectRole = function(role) { state.role = role; state.tab = role === 'guest' ? 'home' : 'home'; guestTab = 'home'; saveState(); render(); };
+window.switchRole = function() { state.role = null; chatOpen = false; saveState(); render(); };
+
+// ============ ADMIN TOPBAR / HERO / TABS ============
+function getRoleConfig() {
+  if (state.role === 'bride') return { name: 'Elle', greet: 'Welcome back, Elle.', sub: 'Bride view · everything you own and care about.' };
+  if (state.role === 'groom') return { name: 'Austin', greet: 'Hey Austin.', sub: 'Groom view · your tasks, the budget, the big moves.' };
+  return { name: 'Coordinator', greet: 'Coordinator view.', sub: 'Logistics, vendors, day-of operations.' };
+}
+function getTabsForRole() {
+  if (state.role === 'coordinator') return [['home','Home'],['tasks','Tasks'],['budget','Budget'],['guests','Guests'],['vendors','Vendors'],['timeline','Timeline']];
+  return [['home','Home'],['tasks','Tasks'],['budget','Budget'],['guests','Guests'],['vendors','Vendors']];
+}
+
+function getScenarioBanner() {
+  const active = state.activeScenario;
+  if (!active) {
+    return `
+      <div class="banner danger" style="cursor: pointer;" onclick="setTab('budget')">
+        <span class="banner-icon">$</span>
+        <div>
+          <strong>Budget decision needed.</strong> Capen House requires you to use their preferred caterers (Mission BBQ is not allowed). New numbers in. <a href="#" onclick="setTab('budget'); return false;" style="color: var(--danger); font-weight: 500;">Pick your scenario →</a>
+        </div>
+      </div>
+    `;
+  }
+  return '';
+}
+
+function renderTopbar() {
+  const cfg = getRoleConfig();
+  return `
+    <div class="topbar">
+      <div>
+        <div class="role-chip" onclick="switchRole()">
+          <span class="role-dot ${state.role}"></span>
+          <span>${cfg.name}</span>
+          <span style="color: var(--ink-mute); font-size: 11px;">switch</span>
+        </div>
+      </div>
+      <div class="tb-right">
+        <button class="icon-btn" onclick="openModal('settings')" title="Settings">⚙</button>
+        <button class="icon-btn primary" onclick="openModal('add')" title="Add task">+</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderHero() {
+  const cfg = getRoleConfig();
+  return `
+    <div class="hero">
+      <div class="greet">${cfg.greet.replace(cfg.name, `<span class="name">${cfg.name}</span>`)}</div>
+      <div class="sub">${cfg.sub}</div>
+    </div>
+    <div class="countdown">
+      <div><div class="cd-num">${daysUntil().toLocaleString()}</div><div class="cd-label">days</div></div>
+      <div><div class="cd-num">${weeksUntil()}</div><div class="cd-label">weeks</div></div>
+      <div><div class="cd-num">${monthsUntil()}</div><div class="cd-label">months</div></div>
+    </div>
+  `;
+}
+
+function renderTabs() {
+  const tabs = getTabsForRole();
+  return `<div class="tabs">${tabs.map(([id, label]) => `<button class="tab ${state.tab === id ? 'on' : ''}" onclick="setTab('${id}')">${label}</button>`).join('')}</div>`;
+}
+window.setTab = function(t) { state.tab = t; saveState(); render(); };
+window.setFilter = function(f) { taskFilter = f; render(); };
+
+// ============ HOME (admin) ============
+function renderHome() {
+  const tasks = visibleTasks();
+  const myTasks = tasks.filter(t => {
+    const own = (t.owner || '').toLowerCase();
+    if (state.role === 'bride') return own.includes('elle') || own === 'both';
+    if (state.role === 'groom') return own.includes('austin') || own === 'both';
+    return t.cat === 'Logistics' || own === 'unassigned';
+  });
+  const myOpen = myTasks.filter(t => !t.booked);
+  const gap = tasks.filter(t => t.approved && !t.booked).length;
+  const urgent = tasks.filter(t => getFlag(t) === 'urgent').length;
+  const done = tasks.filter(t => t.approved && t.booked).length;
+  const totalBudget = state.budget.reduce((s, b) => s + b.budgeted, 0);
+  const totalSpent = state.budget.reduce((s, b) => s + b.spent, 0);
+  const pct = totalBudget > 0 ? Math.round(totalSpent / totalBudget * 100) : 0;
+  const rsvpYes = state.guests.filter(g => g.rsvp === 'yes').length;
+  const rsvpPending = state.guests.filter(g => g.rsvp === 'pending').length;
+
+  let banners = '';
+  banners += getScenarioBanner();
+  if (urgent > 0) banners += `<div class="banner danger"><span class="banner-icon">⚠</span><div><strong>${urgent} critical item${urgent !== 1 ? 's' : ''}.</strong> <a href="#" onclick="setFilter('urgent'); setTab('tasks'); return false;" style="color: var(--danger); font-weight: 500;">View →</a></div></div>`;
+  if (gap > 0) banners += `<div class="banner warn"><span class="banner-icon">!</span><div><strong>${gap} approved but not booked.</strong> <a href="#" onclick="setFilter('gap'); setTab('tasks'); return false;" style="color: var(--warn-deep); font-weight: 500;">View →</a></div></div>`;
+
+  return `
+    ${banners}
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Tasks</div><div class="metric-val">${tasks.length}</div></div>
+      <div class="metric"><div class="metric-label">Done</div><div class="metric-val sage">${done}</div></div>
+      <div class="metric"><div class="metric-label">RSVPs in</div><div class="metric-val terracotta">${rsvpYes}</div><div class="metric-sub">${rsvpPending} pending</div></div>
+      <div class="metric"><div class="metric-label">Budget used</div><div class="metric-val ${pct > 100 ? 'danger' : pct > 80 ? 'warn' : 'sage'}">${pct}%</div><div class="metric-sub">${fmt$(totalSpent)} of ${fmt$(totalBudget)}</div></div>
+    </div>
+    <div class="section-card">
+      <div class="section-head">
+        <div><div class="section-title">Your open items</div><div class="section-sub">${myOpen.length} on your plate</div></div>
+        <button class="icon-btn" onclick="setTab('tasks')">→</button>
+      </div>
+      <div class="task-list">
+        ${myOpen.slice(0, 4).map(renderTaskCompact).join('') || '<div style="color: var(--ink-mute); font-style: italic; text-align: center; padding: 20px;">Nothing on your plate. Nice.</div>'}
+      </div>
+    </div>
+  `;
+}
+
+function renderTaskCompact(t) {
+  const flag = getFlag(t);
+  const flagClass = flag === 'done' ? 'flag-done' : flag === 'gap' ? 'flag-gap' : flag === 'urgent' ? 'flag-urgent' : '';
+  return `
+    <div class="task ${flagClass}" onclick="openModal('task', '${t.id}')">
+      <div class="task-pri ${t.priority.toLowerCase()}">${t.priority}</div>
+      <div>
+        <div class="task-name">${escapeHtml(t.name)}</div>
+        <div class="task-meta">${escapeHtml(t.meta || '')}</div>
+        <div><span class="owner-chip ${t.owner === 'Unassigned' ? 'unassigned' : ''}">${escapeHtml(t.owner)}</span></div>
+      </div>
+      <div><button class="icon-btn" onclick="event.stopPropagation(); quickToggle('${t.id}')" title="Toggle booked">${t.booked ? '✓' : '○'}</button></div>
+    </div>
+  `;
+}
+window.quickToggle = function(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.booked = !t.booked;
+  if (t.booked) t.approved = true;
+  saveState(); toast(`${t.name} updated`); render();
+};
+
+// ============ TASKS TAB ============
+function renderTasksTab() {
+  let tasks = visibleTasks();
+  if (taskFilter === 'urgent') tasks = tasks.filter(t => getFlag(t) === 'urgent');
+  else if (taskFilter === 'gap') tasks = tasks.filter(t => t.approved && !t.booked);
+  else if (taskFilter === 'mine') {
+    const me = state.role === 'bride' ? 'elle' : state.role === 'groom' ? 'austin' : '';
+    tasks = tasks.filter(t => (t.owner || '').toLowerCase().includes(me) || (t.owner || '').toLowerCase() === 'both');
+  } else if (taskFilter === 'done') tasks = tasks.filter(t => t.approved && t.booked);
+  else if (taskFilter === 'open') tasks = tasks.filter(t => !t.booked);
+
+  const flagOrder = { urgent: 0, gap: 1, null: 2, done: 3 };
+  const prioOrder = { P0: 0, P1: 1, P2: 2, P3: 3 };
+  tasks.sort((a, b) => { const fa = getFlag(a), fb = getFlag(b); if (flagOrder[fa] !== flagOrder[fb]) return flagOrder[fa] - flagOrder[fb]; return prioOrder[a.priority] - prioOrder[b.priority]; });
+
+  const filters = [['all','All'],['mine','Mine'],['urgent','Critical'],['gap','Approval gap'],['open','Open'],['done','Done']];
+  return `
+    <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; overflow-x: auto;">
+      ${filters.map(([id, label]) => `<button class="tab ${taskFilter === id ? 'on' : ''}" onclick="setFilter('${id}')">${label}</button>`).join('')}
+    </div>
+    <div class="task-list">${tasks.map(renderTaskCompact).join('') || '<div style="color: var(--ink-mute); font-style: italic; text-align: center; padding: 20px;">No tasks match.</div>'}</div>
+  `;
+}
+
+// ============ BUDGET TAB ============
+function renderBudgetTab() {
+  if (!state.activeScenario) {
+    return renderBudgetDecisionScreen();
+  }
+  const totalBudget = state.budget.reduce((s, b) => s + b.budgeted, 0);
+  const totalSpent = state.budget.reduce((s, b) => s + b.spent, 0);
+  const remaining = totalBudget - totalSpent;
+  const pct = totalBudget > 0 ? (totalSpent / totalBudget * 100) : 0;
+  const fillClass = pct > 100 ? 'danger' : pct > 80 ? 'warn' : '';
+  const cap = state.budgetTarget || totalBudget;
+  const overCap = totalBudget > cap;
+  const scenarioName = state.activeScenario === 'custom' ? 'Custom budget' : BUDGET_SCENARIOS[state.activeScenario]?.label || 'Active';
+  
+  setTimeout(() => renderCharts(), 50);
+  const rows = state.budget.map((b, i) => {
+    const itemPct = b.budgeted > 0 ? Math.min(100, (b.spent / b.budgeted * 100)) : 0;
+    const cls = itemPct > 100 ? 'danger' : itemPct > 80 ? 'warn' : '';
+    return `
+      <tr>
+        <td style="font-weight: 500;"><input class="budget-input" style="width: 100%; text-align: left;" type="text" value="${escapeHtml(b.cat)}" onchange="updateBudgetField(${i}, 'cat', this.value)"><div style="font-size: 11px; color: var(--ink-mute); font-weight: 400; margin-top: 2px;"><input class="budget-input" style="width: 100%; text-align: left; font-size: 11px;" type="text" value="${escapeHtml(b.note || '')}" onchange="updateBudgetField(${i}, 'note', this.value)" placeholder="notes..."></div></td>
+        <td style="text-align: right;"><input class="budget-input" type="number" value="${b.budgeted}" onchange="updateBudget(${i}, 'budgeted', this.value)"></td>
+        <td style="text-align: right;"><input class="budget-input" type="number" value="${b.spent}" onchange="updateBudget(${i}, 'spent', this.value)"></td>
+        <td style="text-align: right; color: ${b.budgeted - b.spent < 0 ? 'var(--danger)' : 'var(--ink)'};">${fmt$(b.budgeted - b.spent)}</td>
+        <td style="width: 80px;"><div class="bar-mini"><div class="bar-mini-fill ${cls}" style="width: ${itemPct}%;"></div></div></td>
+        <td style="width: 28px; text-align: center;"><button class="icon-btn" style="width: 24px; height: 24px; font-size: 12px;" onclick="removeBudgetItem(${i})" title="Remove">×</button></td>
+      </tr>
+    `;
+  }).join('');
+  return `
+    <div class="banner ${overCap ? 'danger' : 'sage'}" style="margin-bottom: 16px;">
+      <span class="banner-icon">${overCap ? '⚠' : '✓'}</span>
+      <div style="flex: 1;">
+        <strong>${scenarioName}</strong> · Target $${cap.toLocaleString()} · Currently allocated $${totalBudget.toLocaleString()} ${overCap ? '<span style="color: var(--danger);">($' + (totalBudget - cap).toLocaleString() + ' over cap)</span>' : '<span style="color: var(--sage-deep);">($' + (cap - totalBudget).toLocaleString() + ' under cap)</span>'}
+      </div>
+      <button class="btn btn-ghost" style="flex: 0; padding: 6px 14px; font-size: 12px;" onclick="reconsiderBudget()">Reconsider scenarios</button>
+    </div>
+    
+    <div class="budget-summary">
+      <div class="budget-big-card">
+        <div class="budget-big-num">${fmt$(totalBudget)}</div>
+        <div class="budget-big-label">Total budget</div>
+        <div class="budget-progress-bar"><div class="budget-progress-fill ${fillClass}" style="width: ${Math.min(100, pct)}%;"></div></div>
+        <div class="budget-progress-text">${fmt$(totalSpent)} spent · ${Math.round(pct)}%</div>
+      </div>
+      <div class="budget-big-card">
+        <div class="budget-big-num" style="color: ${remaining < 0 ? 'var(--danger)' : 'var(--sage-deep)'};">${fmt$(remaining)}</div>
+        <div class="budget-big-label">Remaining to spend</div>
+        <div style="font-size: 12px; color: var(--ink-soft); margin-top: 12px;">${remaining < 0 ? 'Over budget' : `~${fmt$(remaining / Math.max(1, monthsUntil()))} / month`}</div>
+      </div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card"><div class="chart-card-title">Allocation</div><div class="chart-wrap"><canvas id="alloc-chart"></canvas></div></div>
+      <div class="chart-card"><div class="chart-card-title">Spent vs budgeted</div><div class="chart-wrap"><canvas id="spent-chart"></canvas></div></div>
+    </div>
+    <div class="section-card">
+      <div class="section-head">
+        <div><div class="section-title">Line items</div><div class="section-sub">Tap anything to edit. Removing lines is permanent.</div></div>
+        <button class="icon-btn primary" onclick="addBudgetItem()" title="Add line item">+</button>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="budget-table">
+          <thead><tr><th>Category</th><th style="text-align: right;">Budget</th><th style="text-align: right;">Spent</th><th style="text-align: right;">Left</th><th>Progress</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr class="totals"><td>Total</td><td style="text-align: right;">${fmt$(totalBudget)}</td><td style="text-align: right;">${fmt$(totalSpent)}</td><td style="text-align: right;">${fmt$(remaining)}</td><td colspan="2"></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  `;
+}
+window.updateBudget = function(i, field, val) { state.budget[i][field] = parseFloat(val) || 0; saveState(); render(); };
+window.updateBudgetField = function(i, field, val) { state.budget[i][field] = val; saveState(); };
+window.removeBudgetItem = function(i) { if (!confirm('Remove this line?')) return; state.budget.splice(i, 1); saveState(); render(); };
+window.addBudgetItem = function() {
+  const name = prompt('Line item name?');
+  if (!name) return;
+  const amt = parseFloat(prompt('Budget amount?')) || 0;
+  state.budget.push({ cat: name, budgeted: amt, spent: 0, note: '' });
+  saveState(); render();
+};
+window.reconsiderBudget = function() {
+  if (!confirm('Switch scenarios?\n\nThis takes you back to the decision screen. Your current edits are preserved unless you pick a new scenario.')) return;
+  state.activeScenario = null;
+  saveState();
+  render();
+};
+
+function renderCharts() {
+  const palette = ['#C8755A','#8A9A7B','#7B6F4E','#C9A227','#6B5414','#5A6B4B','#8B4A35','#9A938A','#5A4F36','#E8C97A','#B85450','#F4E4DD','#E8EBE0','#EFE9DE'];
+  const labels = state.budget.map(b => b.cat);
+  if (charts.alloc) charts.alloc.destroy();
+  if (charts.spent) charts.spent.destroy();
+  const ac = document.getElementById('alloc-chart');
+  if (ac) charts.alloc = new Chart(ac, { type: 'doughnut', data: { labels, datasets: [{ data: state.budget.map(b => b.budgeted), backgroundColor: palette, borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { font: { family: 'Inter', size: 10 }, boxWidth: 8, padding: 6, color: '#6B645C' } }, tooltip: { callbacks: { label: c => `${c.label}: ${fmt$(c.parsed)}` } } } } });
+  const sc = document.getElementById('spent-chart');
+  if (sc) charts.spent = new Chart(sc, { type: 'bar', data: { labels, datasets: [{ label: 'Budget', data: state.budget.map(b => b.budgeted), backgroundColor: '#EFE9DE', borderRadius: 4 }, { label: 'Spent', data: state.budget.map(b => b.spent), backgroundColor: '#C8755A', borderRadius: 4 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { font: { family: 'Inter', size: 10 }, color: '#9A938A', callback: v => '$' + (v/1000) + 'k' }, grid: { color: 'rgba(42,38,34,0.05)' } }, y: { ticks: { font: { family: 'Inter', size: 10 }, color: '#6B645C' }, grid: { display: false } } }, plugins: { legend: { labels: { font: { family: 'Inter', size: 11 }, boxWidth: 12, color: '#6B645C' } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt$(c.parsed.x)}` } } } } });
+}
+
+// ============ GUESTS TAB (admin) ============
+function renderGuestsTab() {
+  const total = state.guests.length;
+  const yes = state.guests.filter(g => g.rsvp === 'yes').length;
+  const no = state.guests.filter(g => g.rsvp === 'no').length;
+  const pending = state.guests.filter(g => g.rsvp === 'pending').length;
+  const withAllergies = state.guests.filter(g => g.allergies?.length).length;
+
+  return `
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Invited</div><div class="metric-val">${total}</div></div>
+      <div class="metric"><div class="metric-label">Yes</div><div class="metric-val sage">${yes}</div></div>
+      <div class="metric"><div class="metric-label">No</div><div class="metric-val danger">${no}</div></div>
+      <div class="metric"><div class="metric-label">Pending</div><div class="metric-val warn">${pending}</div></div>
+      <div class="metric"><div class="metric-label">Dietary needs</div><div class="metric-val">${withAllergies}</div></div>
+    </div>
+    <div class="banner info"><span class="banner-icon">→</span><div><strong>Share the guest portal link:</strong> Send guests the link to this site — they'll see only the guest view and can RSVP themselves. <button class="btn btn-ghost" style="margin-left: 10px; padding: 4px 12px; font-size: 12px; flex: 0;" onclick="copyGuestLink()">Copy link</button></div></div>
+    <div class="section-card">
+      <div class="section-head"><div class="section-title">Guest list</div><div class="section-sub"><button class="icon-btn primary" style="display: inline-flex;" onclick="openModal('addGuest')">+</button></div></div>
+      ${state.guests.map(renderGuestRow).join('') || '<div style="color: var(--ink-mute); font-style: italic; text-align: center; padding: 20px;">No guests yet.</div>'}
+    </div>
+  `;
+}
+
+function renderGuestRow(g) {
+  const sideColor = g.side === 'bride' ? 'family' : 'friend';
+  return `
+    <div class="guest-row" onclick="openModal('guest', '${g.id}')">
+      <div>
+        <div class="guest-row-name">${escapeHtml(g.firstName)} ${escapeHtml(g.lastName)}</div>
+        <div class="guest-row-meta">
+          <span class="role-tag ${g.tier || 'friend'}">${g.tier || 'friend'}</span>
+          <span style="margin-left: 6px; color: var(--ink-mute);">${g.side}-side</span>
+          ${g.plusOne ? '<span style="margin-left: 6px;">+ ' + escapeHtml(g.partyName || '1') + '</span>' : ''}
+          ${g.meal ? '<span style="margin-left: 8px; color: var(--ink-soft);">· ' + escapeHtml(g.meal) + '</span>' : ''}
+          ${g.allergies?.length ? '<span style="margin-left: 6px; color: var(--danger);">· ' + g.allergies.length + ' allergy</span>' : ''}
+        </div>
+      </div>
+      <div><span class="rsvp-pill ${g.rsvp}">${g.rsvp}</span></div>
+      <div style="color: var(--ink-mute);">→</div>
+    </div>
+  `;
+}
+
+window.copyGuestLink = function() {
+  const url = window.location.href + '?as=guest';
+  navigator.clipboard.writeText(url).then(() => toast('Guest link copied'));
+};
+
+// ============ VENDORS TAB ============
+function renderVendorsTab() {
+  return `
+    <div class="banner sage"><span class="banner-icon">✦</span><div>Tap phone numbers to call, web links to open. iOS one-tap.</div></div>
+    ${state.vendors.map(v => `
+      <div class="section-card" style="padding: 16px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <div style="font-size: 14px; font-weight: 500;">${escapeHtml(v.name)}</div>
+            <div style="font-size: 11px; color: var(--ink-mute); letter-spacing: 0.06em; text-transform: uppercase;">${escapeHtml(v.cat)}</div>
+          </div>
+          <div class="rsvp-pill ${v.status === 'booked' ? 'yes' : v.status === 'pending' ? 'pending' : ''}" style="background: ${v.status === 'booked' ? 'var(--sage-soft)' : v.status === 'pending' ? 'var(--warn-soft)' : 'var(--bg-soft)'}; color: ${v.status === 'booked' ? 'var(--sage-deep)' : v.status === 'pending' ? 'var(--warn-deep)' : 'var(--ink-soft)'};">${v.status === 'booked' ? '✓ Booked' : v.status === 'pending' ? '! Pending' : '○ Open'}</div>
+        </div>
+        ${v.note ? `<div style="font-size: 12px; color: var(--ink-mute); margin-top: 6px;">${escapeHtml(v.note)}</div>` : ''}
+        ${(v.phone || v.web) ? `<div style="display: flex; gap: 8px; margin-top: 10px;">${v.phone ? `<a href="tel:${v.phone}" style="flex: 1; padding: 8px 12px; background: var(--bg-soft); border-radius: 8px; text-align: center; font-size: 12px; color: var(--ink); text-decoration: none; font-weight: 500;">📞 Call</a>` : ''}${v.phone ? `<a href="sms:${v.phone}" style="flex: 1; padding: 8px 12px; background: var(--bg-soft); border-radius: 8px; text-align: center; font-size: 12px; color: var(--ink); text-decoration: none; font-weight: 500;">💬 Text</a>` : ''}${v.web ? `<a href="${escapeHtml(v.web)}" target="_blank" style="flex: 1; padding: 8px 12px; background: var(--bg-soft); border-radius: 8px; text-align: center; font-size: 12px; color: var(--ink); text-decoration: none; font-weight: 500;">🌐 Site</a>` : ''}</div>` : ''}
+      </div>
+    `).join('')}
+  `;
+}
+
+// ============ TIMELINE TAB ============
+function renderTimelineTab() {
+  const milestones = [
+    { month: 'May 2026', label: 'Book Mission BBQ, assign all P1 owners', u: 'now' },
+    { month: 'June 2026', label: 'Book day-of coordinator, photographers', u: 'urgent' },
+    { month: 'July 2026', label: 'Book photographer + DJ/band, guest list', u: 'urgent' },
+    { month: 'August 2026', label: 'Save-the-dates sent', u: 'normal' },
+    { month: 'Sept 2026', label: 'Florals, voicemail booth', u: 'normal' },
+    { month: 'Oct–Nov 2026', label: 'Officiant, invitations, bach trips', u: 'normal' },
+    { month: 'Dec 2026', label: 'Invitations sent, honeymoon flights, rentals', u: 'normal' },
+    { month: 'Jan 2027', label: 'Insurance, bach trips happen, vows kickoff', u: 'normal' },
+    { month: 'Feb 2027', label: 'Final dress fitting, music finalized', u: 'normal' },
+    { month: 'March 2027', label: 'RSVP deadline, seating chart', u: 'normal' },
+    { month: 'April 2027', label: 'Rehearsal scheduled BY APRIL 7 (Capen rule)', u: 'urgent' },
+    { month: 'May 2027', label: 'Marriage license, final headcount', u: 'normal' },
+    { month: 'May 21, 2027', label: 'Rehearsal 11 AM + welcome party', u: 'now' },
+    { month: 'May 22, 2027', label: 'They get married.', u: 'now' }
+  ];
+  return `
+    <div class="section-card">
+      <div class="section-head"><div class="section-title">24-month timeline</div></div>
+      ${milestones.map(m => `<div style="display: grid; grid-template-columns: 130px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border);"><div style="font-size: 12px; font-weight: 500; color: ${m.u === 'now' ? 'var(--terracotta)' : m.u === 'urgent' ? 'var(--warn-deep)' : 'var(--ink-soft)'};">${m.month}</div><div style="font-size: 13px;">${m.label}</div></div>`).join('')}
+    </div>
+  `;
+}
+
+// ============ GUEST PORTAL ============
+function renderGuestPortal() {
+  const navTabs = [['home','Home'],['rsvp','RSVP'],['gifts','Gifts'],['details','Details']];
+  let body = '';
+  if (guestTab === 'home') body = renderGuestHome();
+  else if (guestTab === 'rsvp') body = renderGuestRsvp();
+  else if (guestTab === 'gifts') body = renderGuestGifts();
+  else if (guestTab === 'details') body = renderGuestDetails();
+
+  $('#app').innerHTML = `
+    <div class="guest-portal">
+      <div style="text-align: right; margin-bottom: 4px;">
+        <button class="icon-btn" onclick="switchRole()" title="Switch role" style="display: inline-flex;">↺</button>
+      </div>
+      <div class="guest-hero">
+        <div class="mark">Wedding portal</div>
+        <h1>${escapeHtml(state.weddingInfo.coupleNames.split(' & ')[0])} <span class="amp">&</span> ${escapeHtml(state.weddingInfo.coupleNames.split(' & ')[1] || 'Elle')}</h1>
+        <div class="date">${escapeHtml(state.weddingInfo.date)}</div>
+        <div class="venue">${escapeHtml(state.weddingInfo.venue)} · Orlando, FL</div>
+      </div>
+      <div class="guest-nav">${navTabs.map(([id, label]) => `<button class="tab ${guestTab === id ? 'on' : ''}" onclick="setGuestTab('${id}')">${label}</button>`).join('')}</div>
+      ${body}
+    </div>
+  `;
+}
+window.setGuestTab = function(t) { guestTab = t; renderGuestPortal(); };
+
+function renderGuestHome() {
+  return `
+    <div class="guest-card">
+      <div class="guest-card-eyebrow">You're invited</div>
+      <div class="guest-card-title">${escapeHtml(state.weddingInfo.date)}</div>
+      <div class="guest-card-body">
+        ${escapeHtml(state.weddingInfo.venue)} · Ceremony at ${escapeHtml(state.weddingInfo.ceremony)}<br>
+        ${escapeHtml(state.weddingInfo.dressCode)}<br>
+        <span style="color: var(--terracotta); font-weight: 500;">Please RSVP by ${escapeHtml(state.weddingInfo.rsvpDeadline)}</span>
+      </div>
+      <div class="color-strip">
+        <div class="color-swatch" style="background: ${state.palette.primary};">${state.palette.primary}</div>
+        <div class="color-swatch" style="background: ${state.palette.neutral}; color: var(--accent-deep);">${state.palette.neutral}</div>
+        <div class="color-swatch" style="background: ${state.palette.accent};">${state.palette.accent}</div>
+        <div class="color-swatch" style="background: ${state.palette.deep};">${state.palette.deep}</div>
+      </div>
+      <div style="font-size: 11px; color: var(--ink-mute); margin-top: 8px;">Wedding palette · soft, warm, romantic</div>
+    </div>
+    <div class="guest-card" style="text-align: center;">
+      <div class="cd-num" style="color: var(--terracotta);">${daysUntil()}</div>
+      <div class="cd-label" style="color: var(--terracotta-deep);">days to go</div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="setGuestTab('rsvp')">RSVP now →</button>
+  `;
+}
+
+function renderGuestRsvp() {
+  if (!guestRsvpId) {
+    return `
+      <div class="guest-card">
+        <div class="guest-card-eyebrow">RSVP</div>
+        <div class="guest-card-title">Find your name</div>
+        <div class="guest-card-body" style="margin-bottom: 16px;">Tap your name below to RSVP. If you don't see your name, you may not be on the list yet — reach out to Austin or Elle.</div>
+        ${state.guests.map(g => `
+          <div class="gift-link" onclick="startRsvp('${g.id}')">
+            <div class="gift-icon">${(g.firstName[0] || '').toUpperCase()}${(g.lastName[0] || '').toUpperCase()}</div>
+            <div style="flex: 1;">
+              <div class="gift-name">${escapeHtml(g.firstName)} ${escapeHtml(g.lastName)}</div>
+              <div class="gift-sub"><span class="role-tag ${g.tier || 'friend'}">${g.tier}</span> · ${g.side}-side · <span class="rsvp-pill ${g.rsvp}">${g.rsvp}</span></div>
+            </div>
+            <div class="gift-arrow">→</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  const g = state.guests.find(x => x.id === guestRsvpId);
+  if (!g) { guestRsvpId = null; return renderGuestRsvp(); }
+  return `
+    <div class="guest-card">
+      <div class="guest-card-eyebrow">RSVP</div>
+      <div class="guest-card-title">Hi ${escapeHtml(g.firstName)}.</div>
+      <div class="guest-card-body" style="margin-bottom: 20px;">A few quick questions.</div>
+      
+      <div class="input-row">
+        <label>Will you attend?</label>
+        <div class="choice-row">
+          <button class="choice-btn ${g.rsvp === 'yes' ? 'on' : ''}" onclick="setGuestField('${g.id}', 'rsvp', 'yes')">Yes, I'll be there</button>
+          <button class="choice-btn ${g.rsvp === 'no' ? 'on' : ''}" onclick="setGuestField('${g.id}', 'rsvp', 'no')">Can't make it</button>
+        </div>
+      </div>
+      
+      ${g.rsvp === 'yes' ? `
+        <div class="input-row">
+          <label>Email (for updates)</label>
+          <input type="email" value="${escapeHtml(g.email)}" onchange="setGuestField('${g.id}', 'email', this.value)" placeholder="you@email.com">
+        </div>
+        
+        ${g.plusOne ? `
+          <div class="input-row">
+            <label>Plus-one name</label>
+            <input type="text" value="${escapeHtml(g.partyName || '')}" onchange="setGuestField('${g.id}', 'partyName', this.value)" placeholder="Their full name">
+          </div>
+        ` : ''}
+        
+        <div class="input-row">
+          <label>Meal preference</label>
+          <div class="choice-row">
+            ${MEALS.map(m => `<button class="choice-btn ${g.meal === m ? 'on' : ''}" onclick="setGuestField('${g.id}', 'meal', '${m}')">${m}</button>`).join('')}
+          </div>
+        </div>
+        
+        <div class="input-row">
+          <label>Dietary needs / allergies</label>
+          <div class="allergy-pills">
+            ${ALLERGIES.map(a => `<div class="allergy-pill ${g.allergies?.includes(a) ? 'on' : ''}" onclick="toggleAllergy('${g.id}', '${a}')">${a}</div>`).join('')}
+          </div>
+        </div>
+        
+        <div class="input-row">
+          <label>Anything else?</label>
+          <textarea rows="3" onchange="setGuestField('${g.id}', 'notes', this.value)" placeholder="Special requests, song requests, anything we should know.">${escapeHtml(g.notes || '')}</textarea>
+        </div>
+      ` : g.rsvp === 'no' ? `
+        <div class="input-row">
+          <label>Note for the couple (optional)</label>
+          <textarea rows="3" onchange="setGuestField('${g.id}', 'notes', this.value)" placeholder="We'll miss you.">${escapeHtml(g.notes || '')}</textarea>
+        </div>
+      ` : ''}
+      
+      <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button class="btn btn-ghost" onclick="guestRsvpId = null; renderGuestPortal();">Back</button>
+        <button class="btn btn-primary" onclick="confirmRsvp('${g.id}')">Save RSVP</button>
+      </div>
+    </div>
+  `;
+}
+
+window.startRsvp = function(id) { guestRsvpId = id; renderGuestPortal(); };
+window.setGuestField = function(id, field, val) {
+  const g = state.guests.find(x => x.id === id);
+  if (g) { g[field] = val; saveState(); renderGuestPortal(); }
+};
+window.toggleAllergy = function(id, a) {
+  const g = state.guests.find(x => x.id === id);
+  if (!g) return;
+  if (!g.allergies) g.allergies = [];
+  const i = g.allergies.indexOf(a);
+  if (i >= 0) g.allergies.splice(i, 1); else g.allergies.push(a);
+  saveState(); renderGuestPortal();
+};
+window.confirmRsvp = function(id) {
+  const g = state.guests.find(x => x.id === id);
+  toast(`RSVP saved · thank you ${g.firstName}!`);
+  guestRsvpId = null;
+  renderGuestPortal();
+};
+
+function renderGuestGifts() {
+  return `
+    <div class="guest-card">
+      <div class="guest-card-eyebrow">Gifts</div>
+      <div class="guest-card-title">Your presence is the gift</div>
+      <div class="guest-card-body" style="margin-bottom: 20px;">But if you'd like to celebrate further, here are a few ways:</div>
+      ${state.giftLinks.map(g => {
+        const isLink = g.url && g.url.length > 0;
+        const tag = isLink ? 'a' : 'div';
+        const attr = isLink ? `href="${escapeHtml(g.url)}" target="_blank"` : '';
+        return `
+          <${tag} class="gift-link" ${attr}>
+            <div class="gift-icon ${g.type}">${g.type === 'venmo' ? 'V' : g.type === 'zelle' ? 'Z' : g.type === 'honey' ? '♡' : 'R'}</div>
+            <div style="flex: 1;">
+              <div class="gift-name">${escapeHtml(g.label)}</div>
+              <div class="gift-sub">${escapeHtml(g.handle || g.note || '')}</div>
+            </div>
+            ${isLink ? '<div class="gift-arrow">→</div>' : ''}
+          </${tag}>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderGuestDetails() {
+  return `
+    <div class="guest-card">
+      <div class="guest-card-eyebrow">The wedding</div>
+      <div class="guest-card-title">${escapeHtml(state.weddingInfo.coupleNames)}</div>
+      <table style="width: 100%; margin-top: 10px; font-size: 14px;">
+        <tr><td style="color: var(--ink-mute); padding: 6px 0;">Date</td><td style="text-align: right; padding: 6px 0;">${escapeHtml(state.weddingInfo.date)}</td></tr>
+        <tr><td style="color: var(--ink-mute); padding: 6px 0;">Venue</td><td style="text-align: right; padding: 6px 0;">${escapeHtml(state.weddingInfo.venue)}</td></tr>
+        <tr><td style="color: var(--ink-mute); padding: 6px 0;">Address</td><td style="text-align: right; padding: 6px 0;">${escapeHtml(state.weddingInfo.address)}</td></tr>
+        <tr><td style="color: var(--ink-mute); padding: 6px 0;">Ceremony</td><td style="text-align: right; padding: 6px 0;">${escapeHtml(state.weddingInfo.ceremony)}</td></tr>
+        <tr><td style="color: var(--ink-mute); padding: 6px 0;">Reception</td><td style="text-align: right; padding: 6px 0;">${escapeHtml(state.weddingInfo.reception)}</td></tr>
+        <tr><td style="color: var(--ink-mute); padding: 6px 0;">Attire</td><td style="text-align: right; padding: 6px 0;">${escapeHtml(state.weddingInfo.dressCode)}</td></tr>
+        <tr><td style="color: var(--ink-mute); padding: 6px 0;">RSVP by</td><td style="text-align: right; padding: 6px 0; color: var(--terracotta); font-weight: 500;">${escapeHtml(state.weddingInfo.rsvpDeadline)}</td></tr>
+      </table>
+    </div>
+    <a class="gift-link" href="https://maps.google.com/?q=${encodeURIComponent(state.weddingInfo.address)}" target="_blank">
+      <div class="gift-icon">📍</div>
+      <div style="flex: 1;"><div class="gift-name">Open in Maps</div><div class="gift-sub">Get directions to ${escapeHtml(state.weddingInfo.venue)}</div></div>
+      <div class="gift-arrow">→</div>
+    </a>
+  `;
+}
+
+// ============ MODALS ============
+function openModal(type, id) {
+  const root = $('#modal-root');
+  if (type === 'task') {
+    const t = state.tasks.find(x => x.id === id);
+    if (!t) return;
+    root.innerHTML = `
+      <div class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-handle"></div>
+          <div class="modal-title">${escapeHtml(t.name)}</div>
+          <div class="modal-sub">${escapeHtml(t.meta || '')}</div>
+          <div class="modal-row"><label>Priority</label><select id="m-pri">${['P0','P1','P2','P3'].map(p => `<option ${t.priority === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
+          <div class="modal-row"><label>Owner</label><input id="m-owner" value="${escapeHtml(t.owner)}"></div>
+          <div class="modal-row"><label>Notes</label><textarea id="m-meta" rows="2">${escapeHtml(t.meta || '')}</textarea></div>
+          <div style="display: flex; gap: 14px; margin: 16px 0;">
+            <label class="status-toggle" style="display: flex; align-items: center; gap: 6px; cursor: pointer;" onclick="
+              const cb = this.querySelector('input');
+              cb.checked = !cb.checked;
+              const cls = cb.checked ? 'on' : '';
+              this.querySelector('.checkbox-box').className = 'checkbox-box ' + cls;
+            "><input type="checkbox" id="m-approved" ${t.approved ? 'checked' : ''} style="display: none;"><span class="checkbox-box ${t.approved ? 'on' : ''}" style="width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; ${t.approved ? 'background: var(--sage); border-color: var(--sage); color: white;' : ''}">${t.approved ? '✓' : ''}</span>Approved</label>
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;" onclick="
+              const cb = this.querySelector('input');
+              cb.checked = !cb.checked;
+              const cls = cb.checked ? 'on' : '';
+              this.querySelector('.checkbox-box').className = 'checkbox-box ' + cls;
+            "><input type="checkbox" id="m-booked" ${t.booked ? 'checked' : ''} style="display: none;"><span class="checkbox-box ${t.booked ? 'on' : ''}" style="width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; ${t.booked ? 'background: var(--sage); border-color: var(--sage); color: white;' : ''}">${t.booked ? '✓' : ''}</span>Booked</label>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveTask('${id}')">Save</button>
+          </div>
+          <div style="text-align: center; margin-top: 12px;"><button class="btn btn-danger" style="flex: none; background: transparent;" onclick="deleteTask('${id}')">Delete</button></div>
+        </div>
+      </div>
+    `;
+  } else if (type === 'add') {
+    root.innerHTML = `
+      <div class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-handle"></div>
+          <div class="modal-title">Add a task</div>
+          <div class="modal-row"><label>Name</label><input id="a-name" placeholder="e.g. Florist"></div>
+          <div class="modal-row"><label>Detail</label><input id="a-meta" placeholder="vendor, deadline, notes"></div>
+          <div class="modal-row"><label>Category</label><select id="a-cat">${['Venue','Food & drink','Photo + video','Music','Florals','Design','Decor','Attire','Beauty','Stationery','Logistics','Ceremony','Guests','Pre-wedding','Honeymoon','Finance'].map(c => `<option>${c}</option>`).join('')}</select></div>
+          <div class="modal-row"><label>Priority</label><select id="a-pri"><option>P0</option><option selected>P1</option><option>P2</option><option>P3</option></select></div>
+          <div class="modal-row"><label>Owner</label><input id="a-owner" placeholder="Name" value="Unassigned"></div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="addTask()">Add</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (type === 'addGuest') {
+    root.innerHTML = `
+      <div class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-handle"></div>
+          <div class="modal-title">Add a guest</div>
+          <div class="modal-row"><label>First name</label><input id="g-first"></div>
+          <div class="modal-row"><label>Last name</label><input id="g-last"></div>
+          <div class="modal-row"><label>Side</label><select id="g-side"><option value="bride">Bride</option><option value="groom">Groom</option></select></div>
+          <div class="modal-row"><label>Tier</label><select id="g-tier"><option value="family">Family</option><option value="wp">Wedding party</option><option value="friend" selected>Friend</option><option value="work">Work</option></select></div>
+          <div class="modal-row"><label><input type="checkbox" id="g-plus" style="margin-right: 6px;">Plus-one allowed</label></div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="addGuest()">Add</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (type === 'guest') {
+    const g = state.guests.find(x => x.id === id);
+    if (!g) return;
+    root.innerHTML = `
+      <div class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-handle"></div>
+          <div class="modal-title">${escapeHtml(g.firstName)} ${escapeHtml(g.lastName)}</div>
+          <div class="modal-sub">${g.side}-side · ${g.tier}</div>
+          <div class="modal-row"><label>RSVP</label><select id="gd-rsvp"><option value="pending" ${g.rsvp === 'pending' ? 'selected' : ''}>Pending</option><option value="yes" ${g.rsvp === 'yes' ? 'selected' : ''}>Yes</option><option value="no" ${g.rsvp === 'no' ? 'selected' : ''}>No</option></select></div>
+          <div class="modal-row"><label>Plus-one</label><select id="gd-plus"><option value="false" ${!g.plusOne ? 'selected' : ''}>No</option><option value="true" ${g.plusOne ? 'selected' : ''}>Yes</option></select></div>
+          <div class="modal-row"><label>Plus-one name</label><input id="gd-pname" value="${escapeHtml(g.partyName || '')}"></div>
+          <div class="modal-row"><label>Email</label><input id="gd-email" type="email" value="${escapeHtml(g.email || '')}"></div>
+          <div class="modal-row"><label>Meal</label><select id="gd-meal"><option value="">—</option>${MEALS.map(m => `<option ${g.meal === m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+          <div class="modal-row"><label>Allergies (current: ${(g.allergies || []).join(', ') || 'none'})</label><div class="allergy-pills">${ALLERGIES.map(a => `<div class="allergy-pill ${g.allergies?.includes(a) ? 'on' : ''}" onclick="toggleAllergy('${g.id}', '${a}'); openModal('guest', '${g.id}')">${a}</div>`).join('')}</div></div>
+          <div class="modal-row"><label>Notes</label><textarea id="gd-notes" rows="2">${escapeHtml(g.notes || '')}</textarea></div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveGuest('${id}')">Save</button>
+          </div>
+          <div style="text-align: center; margin-top: 12px;"><button class="btn btn-danger" style="flex: none;" onclick="deleteGuest('${id}')">Remove guest</button></div>
+        </div>
+      </div>
+    `;
+  } else if (type === 'settings') {
+    const cfg = state.aiConfig;
+    root.innerHTML = `
+      <div class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-handle"></div>
+          <div class="modal-title">AI assistant setup</div>
+          <div class="modal-sub">Connect your Claude or ChatGPT key to enable the chatbot. <strong>Keys are stored only in your browser</strong>, never sent to any server but the AI provider's.</div>
+          
+          <div class="banner warn"><span class="banner-icon">⚠</span><div><strong>Browser-only mode:</strong> This works for personal use. When the domain is live, keys will move server-side for proper security.</div></div>
+          
+          <div class="api-tab-row">
+            <button class="api-tab ${cfg.provider === 'claude' ? 'on' : ''}" onclick="setProvider('claude')">Claude (Anthropic)</button>
+            <button class="api-tab ${cfg.provider === 'openai' ? 'on' : ''}" onclick="setProvider('openai')">ChatGPT (OpenAI)</button>
+          </div>
+          
+          ${cfg.provider === 'claude' ? `
+            <div class="modal-row">
+              <label>Anthropic API key</label>
+              <input type="password" id="claude-key" value="${escapeHtml(cfg.keys.claude || '')}" placeholder="sk-ant-...">
+            </div>
+            <div style="font-size: 12px; color: var(--ink-soft); margin-bottom: 14px;">Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color: var(--terracotta);">console.anthropic.com</a></div>
+          ` : `
+            <div class="modal-row">
+              <label>OpenAI API key</label>
+              <input type="password" id="openai-key" value="${escapeHtml(cfg.keys.openai || '')}" placeholder="sk-proj-...">
+            </div>
+            <div style="font-size: 12px; color: var(--ink-soft); margin-bottom: 14px;">Get a key at <a href="https://platform.openai.com/api-keys" target="_blank" style="color: var(--terracotta);">platform.openai.com</a></div>
+          `}
+          
+          <div class="modal-row">
+            <label>Export data</label>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-ghost" onclick="exportData()">Download backup</button>
+              <button class="btn btn-ghost" onclick="importData()">Import backup</button>
+            </div>
+          </div>
+          
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveSettings()">Save</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+}
+window.openModal = openModal;
+window.closeModal = function(e) { if (e && e.target.classList && !e.target.classList.contains('modal-overlay')) return; document.getElementById('modal-root').innerHTML = ''; };
+window.saveTask = function(id) {
+  const t = state.tasks.find(x => x.id === id); if (!t) return;
+  t.priority = document.getElementById('m-pri').value;
+  t.owner = document.getElementById('m-owner').value;
+  t.meta = document.getElementById('m-meta').value;
+  t.approved = document.getElementById('m-approved').checked;
+  t.booked = document.getElementById('m-booked').checked;
+  if (t.booked) t.approved = true;
+  saveState(); closeModal(); toast('Saved'); render();
+};
+window.addTask = function() {
+  const name = document.getElementById('a-name').value.trim(); if (!name) return;
+  state.tasks.push({ id: 'task_' + Date.now(), cat: document.getElementById('a-cat').value, name, meta: document.getElementById('a-meta').value, priority: document.getElementById('a-pri').value, owner: document.getElementById('a-owner').value || 'Unassigned', approved: false, booked: false, visibleTo: ['groom','bride','coordinator'] });
+  saveState(); closeModal(); toast('Added'); render();
+};
+window.deleteTask = function(id) { if (!confirm('Delete this task?')) return; state.tasks = state.tasks.filter(t => t.id !== id); saveState(); closeModal(); render(); };
+window.addGuest = function() {
+  const first = document.getElementById('g-first').value.trim(); if (!first) return;
+  state.guests.push({ id: 'g_' + Date.now(), firstName: first, lastName: document.getElementById('g-last').value.trim(), email: '', side: document.getElementById('g-side').value, tier: document.getElementById('g-tier').value, rsvp: 'pending', plusOne: document.getElementById('g-plus').checked, partyName: '', meal: '', allergies: [], notes: '' });
+  saveState(); closeModal(); toast('Guest added'); render();
+};
+window.saveGuest = function(id) {
+  const g = state.guests.find(x => x.id === id); if (!g) return;
+  g.rsvp = document.getElementById('gd-rsvp').value;
+  g.plusOne = document.getElementById('gd-plus').value === 'true';
+  g.partyName = document.getElementById('gd-pname').value;
+  g.email = document.getElementById('gd-email').value;
+  g.meal = document.getElementById('gd-meal').value;
+  g.notes = document.getElementById('gd-notes').value;
+  saveState(); closeModal(); toast('Saved'); render();
+};
+window.deleteGuest = function(id) { if (!confirm('Remove this guest?')) return; state.guests = state.guests.filter(g => g.id !== id); saveState(); closeModal(); render(); };
+window.setProvider = function(p) { state.aiConfig.provider = p; openModal('settings'); };
+window.saveSettings = function() {
+  if (state.aiConfig.provider === 'claude') { const v = document.getElementById('claude-key'); if (v) state.aiConfig.keys.claude = v.value.trim(); }
+  else { const v = document.getElementById('openai-key'); if (v) state.aiConfig.keys.openai = v.value.trim(); }
+  saveState(); closeModal(); toast('AI configured'); render();
+};
+window.exportData = function() {
+  const cloned = JSON.parse(JSON.stringify(state));
+  cloned.aiConfig.keys = { claude: '', openai: '' };
+  const blob = new Blob([JSON.stringify(cloned, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href = url; a.download = `austin-elle-portal-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url);
+  toast('Backup downloaded (keys excluded)');
+};
+window.importData = function() {
+  const input = document.createElement('input'); input.type = 'file'; input.accept = '.json';
+  input.onchange = (e) => { const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader(); reader.onload = (e) => {
+      try { const d = JSON.parse(e.target.result); state = mergeDeep(DEFAULT_DATA, d); saveState(); closeModal(); toast('Imported'); render(); }
+      catch (err) { toast('Invalid file'); }
+    }; reader.readAsText(file);
+  }; input.click();
+};
+
+// ============ CHATBOT UI ============
+function renderChatFab() {
+  const isAdmin = state.role && state.role !== 'guest';
+  if (!isAdmin) return '';
+  return `<button class="chat-fab" onclick="toggleChat()" title="AI assistant">&</button>`;
+}
+
+function renderChatPanel() {
+  if (!chatOpen) return '';
+  const hasKey = state.aiConfig.provider === 'claude' ? state.aiConfig.keys.claude : state.aiConfig.keys.openai;
+  const providerLabel = state.aiConfig.provider === 'claude' ? 'Claude' : 'ChatGPT';
+  return `
+    <div class="chat-panel">
+      <div class="chat-head">
+        <div class="chat-head-info">
+          <div class="chat-avatar">&</div>
+          <div>
+            <div class="chat-name">Wedding assistant</div>
+            <div class="chat-status ${hasKey ? 'live' : 'off'}">${hasKey ? providerLabel + ' · live' : 'Not configured'}</div>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="toggleChat()">×</button>
+      </div>
+      <div class="chat-body" id="chat-body">${renderChatMessages()}</div>
+      ${!hasKey ? `
+        <div class="api-setup">
+          <div style="font-size: 13px; margin-bottom: 8px; font-weight: 500;">Connect your AI to get started</div>
+          <div style="font-size: 12px; color: var(--ink-soft); margin-bottom: 12px;">Bring your own Claude or ChatGPT API key. Keys stay in your browser.</div>
+          <button class="btn btn-primary btn-block" onclick="toggleChat(); openModal('settings');">Set up AI →</button>
+        </div>
+      ` : `
+        <div class="chat-suggest">
+          <button class="chat-suggest-btn" onclick="sendChat('What\\'s urgent this week?')">What's urgent?</button>
+          <button class="chat-suggest-btn" onclick="sendChat('Mark Mission BBQ as booked')">Book Mission BBQ</button>
+          <button class="chat-suggest-btn" onclick="sendChat('Add task: call florist for sample')">Add a task</button>
+          <button class="chat-suggest-btn" onclick="sendChat('How many guests have RSVP\\'d?')">RSVP status</button>
+        </div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chat-input" rows="1" placeholder="Ask anything or make a change..." onkeydown="chatKey(event)"></textarea>
+          <button class="chat-send" onclick="sendChatFromInput()">↑</button>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function renderChatMessages() {
+  const msgs = state.aiConfig.chatHistory;
+  if (msgs.length === 0) {
+    return `<div class="chat-msg system">Hi — I'm your wedding AI. Ask me anything, or tell me to make changes. I can mark tasks done, update budgets, add guests, and more. Try: "Mark Mission BBQ as booked."</div>`;
+  }
+  return msgs.map(m => {
+    if (m.role === 'system') return `<div class="chat-msg system">${escapeHtml(m.content)}</div>`;
+    if (m.role === 'user') return `<div class="chat-msg user">${escapeHtml(m.content)}</div>`;
+    let html = `<div class="chat-msg ai">${escapeHtml(m.content)}</div>`;
+    if (m.actions && m.actions.length) {
+      html += `<div class="chat-msg action"><strong>✓ Changes made:</strong><br>${m.actions.map(a => '· ' + escapeHtml(a)).join('<br>')}</div>`;
+    }
+    return html;
+  }).join('');
+}
+
+function renderChatBody() {
+  const el = document.getElementById('chat-body');
+  if (el) { el.innerHTML = renderChatMessages(); scrollChatBottom(); }
+}
+
+window.toggleChat = function() {
+  chatOpen = !chatOpen;
+  document.getElementById('chat-root').innerHTML = renderChatPanel();
+  if (chatOpen) setTimeout(scrollChatBottom, 100);
+};
+window.sendChat = function(msg) {
+  if (!msg.trim()) return;
+  sendChatMessage(msg);
+};
+window.sendChatFromInput = function() {
+  const el = document.getElementById('chat-input');
+  if (!el) return;
+  const msg = el.value.trim();
+  if (!msg) return;
+  el.value = '';
+  sendChatMessage(msg);
+};
+window.chatKey = function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChatFromInput(); }
+};
+
+// ============ MAIN RENDER ============
+function render() {
+  if (!state.role) { renderRoleGate(); document.getElementById('chat-root').innerHTML = ''; return; }
+  if (state.role === 'guest') {
+    renderGuestPortal();
+    document.getElementById('chat-root').innerHTML = '';
+    return;
+  }
+  
+  let body = '';
+  if (state.tab === 'home') body = renderHome();
+  else if (state.tab === 'tasks') body = renderTasksTab();
+  else if (state.tab === 'budget') body = renderBudgetTab();
+  else if (state.tab === 'guests') body = renderGuestsTab();
+  else if (state.tab === 'vendors') body = renderVendorsTab();
+  else if (state.tab === 'timeline') body = renderTimelineTab();
+  
+  $('#app').innerHTML = renderTopbar() + renderHero() + renderTabs() + body;
+  document.getElementById('chat-root').innerHTML = renderChatFab() + (chatOpen ? renderChatPanel() : '');
+}
+
+// Check URL for ?as=guest
+const params = new URLSearchParams(window.location.search);
+if (params.get('as') === 'guest' && !state.role) { state.role = 'guest'; }
+
+render();
+
+</script>
+</body>
+</html>
